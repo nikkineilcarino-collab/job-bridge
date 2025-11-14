@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -26,7 +27,17 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= 'password',
+            'role' => fake()->randomElement(['applicant', 'employer', 'admin']),
+            'phone' => fake()->phoneNumber(),
+            'address' => fake()->address(),
+            'language_preference' => fake()->randomElement(['en', 'fil']),
+            'avatar' => fake()->imageUrl(128, 128, 'people'),
+            'bio' => fake()->sentence(),
+            'preferences' => [
+                'notifications' => fake()->randomElement(['email', 'sms', 'both']),
+                'salary_min' => fake()->numberBetween(15000, 90000),
+            ],
+            'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => Str::random(10),
             'two_factor_recovery_codes' => Str::random(10),

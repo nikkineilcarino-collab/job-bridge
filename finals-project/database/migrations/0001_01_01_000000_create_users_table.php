@@ -15,9 +15,17 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->enum('role', ['applicant', 'employer', 'admin'])->default('applicant');
+            $table->string('phone')->nullable();
+            $table->string('address')->nullable();
+            $table->string('language_preference')->default('en');
+            $table->string('avatar')->nullable();
+            $table->text('bio')->nullable();
+            $table->json('preferences')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
+            $table->softDeletes();
             $table->timestamps();
         });
 
