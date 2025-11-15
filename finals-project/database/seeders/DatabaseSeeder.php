@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Platform Admin',
                 'role' => 'admin',
+                'user_type' => null,
                 'language_preference' => 'en',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -47,10 +48,81 @@ class DatabaseSeeder extends Seeder
             Skill::firstOrCreate($skill);
         }
 
+        $skills = Skill::all();
+
+        $demoAccounts = [
+            [
+                'attributes' => [
+                    'name' => 'Ava Santiago',
+                    'email' => 'user@jobbridge.test',
+                    'password' => Hash::make('password'),
+                    'role' => 'user',
+                    'user_type' => User::TYPE_EMPLOYEE,
+                    'bio' => 'Full-stack technologist passionate about inclusive hiring.',
+                    'language_preference' => 'en',
+                    'email_verified_at' => now(),
+                ],
+                'profile' => [
+                    'headline' => 'Laravel + Vue Senior Engineer',
+                    'location' => 'Quezon City, PH',
+                    'education' => 'BS Computer Science',
+                    'experience_years' => 6,
+                    'contact_info' => '0917-000-0000',
+                    'availability' => 'Open to full-time remote roles',
+                    'resume_path' => 'resumes/demo-ava.pdf',
+                ],
+            ],
+            [
+                'attributes' => [
+                    'name' => 'Guest Explorer',
+                    'email' => 'guest@jobbridge.test',
+                    'password' => Hash::make('password'),
+                    'role' => 'user',
+                    'user_type' => User::TYPE_EMPLOYEE,
+                    'bio' => 'Sandbox guest account for demos and walkthroughs.',
+                    'language_preference' => 'en',
+                    'preferences' => ['guest_mode' => true],
+                    'email_verified_at' => now(),
+                ],
+                'profile' => [
+                    'headline' => 'Product Research Volunteer',
+                    'location' => 'Taguig, PH',
+                    'education' => 'BA Communication',
+                    'experience_years' => 1,
+                    'contact_info' => 'guest@jobbridge.test',
+                    'availability' => 'Part-time availability for demos',
+                    'resume_path' => 'resumes/demo-guest.pdf',
+                ],
+            ],
+        ];
+
+        foreach ($demoAccounts as $account) {
+            $user = User::firstOrCreate(
+                ['email' => $account['attributes']['email']],
+                $account['attributes']
+            );
+
+            $user->employeeProfile()->firstOrCreate();
+            $profile = Applicant::firstOrCreate(
+                ['user_id' => $user->id],
+                array_merge($account['profile'], [
+                    'bio' => $user->bio,
+                ])
+            );
+
+            if ($skills->isNotEmpty()) {
+                $sample = $skills->random(min(3, $skills->count()))->pluck('id');
+
+                $profile->skills()->sync(
+                    $sample
+                        ->mapWithKeys(fn ($id) => [$id => ['proficiency' => 'advanced']])
+                        ->toArray()
+                );
+            }
+        }
+
         $employers = Employer::factory(5)->create();
         $applicants = Applicant::factory(20)->create();
-
-        $skills = Skill::all();
 
         $applicants->each(function (Applicant $applicant) use ($skills) {
             $applicant->skills()->sync(

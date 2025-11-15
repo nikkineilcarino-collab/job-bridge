@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Applicant;
+use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,10 +17,32 @@ class DashboardTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard()
+    public function test_authenticated_admin_users_can_visit_the_dashboard()
     {
-        $this->actingAs($user = User::factory()->create());
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'bio' => 'Seasoned engineer ready to build JobBridge.',
+        ]);
+
+        $applicant = Applicant::factory()->create([
+            'user_id' => $user->id,
+            'resume_path' => 'resumes/sample.pdf',
+        ]);
+
+        $skill = Skill::factory()->create(['name' => 'Laravel']);
+        $applicant->skills()->attach($skill->id, ['proficiency' => 'advanced']);
+
+        $this->actingAs($user);
 
         $this->get(route('dashboard'))->assertOk();
+    }
+
+    public function test_non_admin_users_cannot_visit_the_dashboard()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user);
+
+        $this->get(route('dashboard'))->assertForbidden();
     }
 }

@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use App\Models\EmployerProfile;
+use App\Models\EmployeeProfile;
+use App\Models\Applicant;
+use App\Models\Employer;
+use App\Models\Dispute;
 
 class User extends Authenticatable
 {
@@ -23,6 +28,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'user_type',
         'phone',
         'address',
         'language_preference',
@@ -58,19 +64,32 @@ class User extends Authenticatable
         ];
     }
 
+    public const TYPE_EMPLOYER = 'employer';
+    public const TYPE_EMPLOYEE = 'employee';
+
+    public function disputesReported()
+    {
+        return $this->hasMany(Dispute::class, 'reported_by');
+    }
+
     public function applicantProfile()
     {
         return $this->hasOne(Applicant::class);
     }
 
-    public function employerProfile()
+    public function employer()
     {
         return $this->hasOne(Employer::class);
     }
 
-    public function disputesReported()
+    public function employerProfile()
     {
-        return $this->hasMany(Dispute::class, 'reported_by');
+        return $this->hasOne(EmployerProfile::class);
+    }
+
+    public function employeeProfile()
+    {
+        return $this->hasOne(EmployeeProfile::class);
     }
 
     public function hasRole(string|array $roles): bool
@@ -78,5 +97,38 @@ class User extends Authenticatable
         $roles = (array) $roles;
 
         return in_array($this->role, $roles, true);
+    }
+
+    public function isEmployer(): bool
+    {
+        return $this->user_type === self::TYPE_EMPLOYER;
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->user_type === self::TYPE_EMPLOYEE;
+    }
+
+    public function needsRoleSelection(): bool
+    {
+        return is_null($this->user_type);
+    }
+
+    public function requiresProfileSetup(): bool
+    {
+        return $this->isEmployee();
+    }
+
+    public function hasCompletedProfile(): bool
+    {
+        if (! $this->requiresProfileSetup()) {
+            return true;
+        }
+
+        $profile = $this->employeeProfile;
+
+        return $profile
+            && filled($profile->resume_path ?? $profile->portfolio_url)
+            && ! empty($profile->skills);
     }
 }

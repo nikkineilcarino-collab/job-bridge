@@ -15,6 +15,14 @@ class LandingController extends Controller
 {
     public function index(Request $request)
     {
+        if ($request->user()?->needsRoleSelection()) {
+            return redirect()->route('account.select');
+        }
+
+        if ($request->user()?->requiresProfileSetup() && ! $request->user()->hasCompletedProfile()) {
+            return redirect()->route('profile.setup');
+        }
+
         $stats = [
             'active_jobs' => Job::where('status', 'open')->count(),
             'applications_this_week' => Application::where('created_at', '>=', now()->subWeek())->count(),

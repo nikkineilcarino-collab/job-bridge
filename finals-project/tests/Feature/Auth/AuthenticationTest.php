@@ -21,7 +21,9 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen()
     {
-        $user = User::factory()->withoutTwoFactor()->create();
+        $user = User::factory()->withoutTwoFactor()->create([
+            'user_type' => User::TYPE_EMPLOYEE,
+        ]);
 
         $response = $this->post(route('login.store'), [
             'email' => $user->email,
@@ -29,7 +31,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('profile.setup', absolute: false));
     }
 
     public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()
@@ -43,7 +45,9 @@ class AuthenticationTest extends TestCase
             'confirmPassword' => true,
         ]);
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'user_type' => User::TYPE_EMPLOYEE,
+        ]);
 
         $user->forceFill([
             'two_factor_secret' => encrypt('test-secret'),
@@ -63,7 +67,9 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_not_authenticate_with_invalid_password()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'user_type' => User::TYPE_EMPLOYEE,
+        ]);
 
         $this->post(route('login.store'), [
             'email' => $user->email,

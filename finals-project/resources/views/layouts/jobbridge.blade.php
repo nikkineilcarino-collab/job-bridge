@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @php
+        use Illuminate\Support\Str;
+    @endphp
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'JobBridge')</title>
@@ -200,11 +203,42 @@
                 <a href="#features">Features</a>
                 <a href="#jobs">Live Jobs</a>
                 <a href="#skills">Skill Graph</a>
-                <a href="{{ route('dashboard') }}">Analytics</a>
+                @auth
+                    @if(auth()->user()->hasRole('admin'))
+                        <a href="{{ route('dashboard') }}">Admin</a>
+                    @endif
+                    @if(auth()->user()->isEmployer())
+                        <a href="{{ route('employer.dashboard') }}">Employer</a>
+                    @endif
+                    @if(auth()->user()->isEmployee())
+                        <a href="{{ route('employee.dashboard') }}">Employee</a>
+                    @endif
+                @endauth
             </nav>
             <div class="nav-links">
-                <a class="chip" href="{{ url('/login') }}">Login</a>
-                <a class="chip" href="{{ url('/register') }}">Create account</a>
+                @auth
+                    <span class="chip">Hi, {{ Str::limit(auth()->user()->name, 14) }}</span>
+                    @if (auth()->user()->needsRoleSelection())
+                        <a class="chip" href="{{ route('account.select') }}">Choose account</a>
+                    @elseif (auth()->user()->requiresProfileSetup() && ! auth()->user()->hasCompletedProfile())
+                        <a class="chip" href="{{ route('profile.setup') }}">Finish profile</a>
+                    @elseif(auth()->user()->isEmployer())
+                        <a class="chip" href="{{ route('employer.dashboard') }}">Dashboard</a>
+                    @elseif(auth()->user()->isEmployee())
+                        <a class="chip" href="{{ route('employee.dashboard') }}">Dashboard</a>
+                    @elseif(auth()->user()->hasRole('admin'))
+                        <a class="chip" href="{{ route('dashboard') }}">Admin</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="chip" style="border:none;background:rgba(248,250,252,0.1);cursor:pointer;">
+                            Logout
+                        </button>
+                    </form>
+                @else
+                    <a class="chip" href="{{ url('/login') }}">Login</a>
+                    <a class="chip" href="{{ url('/register') }}">Create account</a>
+                @endauth
             </div>
         </div>
     </header>

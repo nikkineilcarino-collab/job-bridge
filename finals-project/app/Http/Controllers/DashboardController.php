@@ -16,6 +16,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (auth()->check() && auth()->user()->requiresProfileSetup() && ! auth()->user()->hasCompletedProfile()) {
+            return redirect()->route('profile.setup');
+        }
+
         $metrics = [
             'users' => User::count(),
             'applicants' => Applicant::count(),
