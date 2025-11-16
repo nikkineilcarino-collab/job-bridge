@@ -19,7 +19,7 @@ class ProfileSetupController extends Controller
         $user = $request->user();
 
         if (! $user->requiresProfileSetup()) {
-            return redirect()->intended(route($user->isEmployer() ? 'employer.dashboard' : 'home'));
+            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'employee.dashboard');
         }
 
         $applicant = $user->applicantProfile()->firstOrCreate([
@@ -27,7 +27,7 @@ class ProfileSetupController extends Controller
         ]);
 
         if ($user->hasCompletedProfile()) {
-            return redirect()->intended(route('employee.dashboard'));
+            return redirect()->route('employee.dashboard');
         }
 
         $applicant->load('skills');
@@ -46,8 +46,8 @@ class ProfileSetupController extends Controller
                 'avatar_url' => $user->avatar ? Storage::disk('public')->url($user->avatar) : null,
                 'resume_url' => $applicant->resume_path ? Storage::disk('public')->url($applicant->resume_path) : null,
             ],
-            'availableSkills' => Skill::orderBy('name')->pluck('name'),
-            'selectedSkills' => $applicant->skills->pluck('name'),
+            'availableSkills' => Skill::orderBy('name')->pluck('name')->all(),
+            'selectedSkills' => $applicant->skills->pluck('name')->all(),
         ]);
     }
 
@@ -56,7 +56,7 @@ class ProfileSetupController extends Controller
         $user = $request->user();
 
         if (! $user->requiresProfileSetup()) {
-            return redirect()->intended(route($user->isEmployer() ? 'employer.dashboard' : 'home'));
+            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'employee.dashboard');
         }
 
         $applicant = $user->applicantProfile()->firstOrCreate([
@@ -97,12 +97,15 @@ class ProfileSetupController extends Controller
             'availability' => $data['availability'] ?? null,
         ])->save();
 
-        $skillIds = $request->parsedSkills()
+        $skillModels = $request->parsedSkills()
             ->map(function ($skill) {
                 return Skill::firstOrCreate([
                     'name' => Str::title($skill),
-                ])->id;
-            })
+                ]);
+            });
+
+        $skillIds = $skillModels
+            ->pluck('id')
             ->mapWithKeys(fn ($id) => [$id => ['proficiency' => 'intermediate']])
             ->all();
 
@@ -110,8 +113,21 @@ class ProfileSetupController extends Controller
             $applicant->skills()->sync($skillIds);
         }
 
+        $employeeProfile = $user->employeeProfile()->firstOrCreate();
+        $employeeProfile->fill([
+            'job_title' => $data['headline'],
+            'years_experience' => (int) ($data['experience_years'] ?? 0),
+            'skills' => $skillModels->pluck('name')->all(),
+        ]);
+
+        if ($applicant->resume_path) {
+            $employeeProfile->resume_path = $applicant->resume_path;
+        }
+
+        $employeeProfile->save();
+
         return redirect()
-            ->intended(route('employee.dashboard'))
+            ->route('employee.dashboard')
             ->with('status', 'Thanks! Your profile is ready to go.');
     }
 }

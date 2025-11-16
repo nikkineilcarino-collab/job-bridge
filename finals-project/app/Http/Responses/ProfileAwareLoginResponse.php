@@ -15,10 +15,6 @@ class ProfileAwareLoginResponse implements LoginResponseContract
             return redirect()->route('account.select');
         }
 
-        if ($user && $user->requiresProfileSetup() && ! $user->hasCompletedProfile()) {
-            return redirect()->route('profile.setup');
-        }
-
         if ($user && $user->isEmployer()) {
             return redirect()->intended(route('employer.dashboard'));
         }

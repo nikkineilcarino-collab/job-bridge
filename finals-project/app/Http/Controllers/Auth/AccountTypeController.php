@@ -37,7 +37,7 @@ class AccountTypeController extends Controller
 
         $user->employeeProfile()->firstOrCreate();
 
-        return redirect()->route('profile.setup')
-            ->with('status', 'Tell us more about your skills to start applying.');
+        return redirect()->route('employee.dashboard')
+            ->with('status', 'Welcome! Explore gigs tailored for you.');
     }
 }

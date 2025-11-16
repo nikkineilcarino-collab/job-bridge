@@ -220,8 +220,6 @@
                     <span class="chip">Hi, {{ Str::limit(auth()->user()->name, 14) }}</span>
                     @if (auth()->user()->needsRoleSelection())
                         <a class="chip" href="{{ route('account.select') }}">Choose account</a>
-                    @elseif (auth()->user()->requiresProfileSetup() && ! auth()->user()->hasCompletedProfile())
-                        <a class="chip" href="{{ route('profile.setup') }}">Finish profile</a>
                     @elseif(auth()->user()->isEmployer())
                         <a class="chip" href="{{ route('employer.dashboard') }}">Dashboard</a>
                     @elseif(auth()->user()->isEmployee())

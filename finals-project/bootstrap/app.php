@@ -1,7 +1,9 @@
 <?php
 
-use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\EnsureAccountType;
+use App\Http\Middleware\EnsureUserRole;
+use App\Http\Middleware\EnsureViteResourcesAreAvailable;
+use App\Http\Middleware\ForceAppUrlForAssets;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -20,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
+            ForceAppUrlForAssets::class,
+            EnsureViteResourcesAreAvailable::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

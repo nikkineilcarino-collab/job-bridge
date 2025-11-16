@@ -111,24 +111,20 @@ class User extends Authenticatable
 
     public function needsRoleSelection(): bool
     {
+        if ($this->hasRole('admin')) {
+            return false;
+        }
+
         return is_null($this->user_type);
     }
 
     public function requiresProfileSetup(): bool
     {
-        return $this->isEmployee();
+        return false;
     }
 
     public function hasCompletedProfile(): bool
     {
-        if (! $this->requiresProfileSetup()) {
-            return true;
-        }
-
-        $profile = $this->employeeProfile;
-
-        return $profile
-            && filled($profile->resume_path ?? $profile->portfolio_url)
-            && ! empty($profile->skills);
+        return true;
     }
 }

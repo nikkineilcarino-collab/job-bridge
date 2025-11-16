@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\AccountTypeController;
-use App\Http\Controllers\Auth\ProfileSetupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\JobController;
@@ -32,11 +31,6 @@ Route::middleware(['auth', 'verified', 'account.type:employee'])
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::view('/admin/control-center', 'admin.dashboard')->name('admin.control');
-});
-
-Route::middleware(['auth', 'verified', 'account.type:employee'])->group(function () {
-    Route::get('/profile/setup', [ProfileSetupController::class, 'edit'])->name('profile.setup');
-    Route::post('/profile/setup', [ProfileSetupController::class, 'store'])->name('profile.setup.store');
 });
 
 Route::post('/jobs', [JobController::class, 'store'])->name('jobs.store');

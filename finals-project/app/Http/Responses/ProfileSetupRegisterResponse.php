@@ -19,6 +19,6 @@ class ProfileSetupRegisterResponse implements RegisterResponseContract
             return redirect()->route('employer.dashboard');
         }
 
-        return redirect()->route('profile.setup');
+        return redirect()->route('employee.dashboard');
     }
 }

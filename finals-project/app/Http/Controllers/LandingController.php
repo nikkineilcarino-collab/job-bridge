@@ -19,10 +19,6 @@ class LandingController extends Controller
             return redirect()->route('account.select');
         }
 
-        if ($request->user()?->requiresProfileSetup() && ! $request->user()->hasCompletedProfile()) {
-            return redirect()->route('profile.setup');
-        }
-
         $stats = [
             'active_jobs' => Job::where('status', 'open')->count(),
             'applications_this_week' => Application::where('created_at', '>=', now()->subWeek())->count(),
