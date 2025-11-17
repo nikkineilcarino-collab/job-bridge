@@ -55,7 +55,7 @@ return new class extends Migration
             $table->text('description');
             $table->text('requirements')->nullable();
             $table->string('salary_range')->nullable();
-            $table->enum('status', ['draft', 'open', 'paused', 'closed'])->default('open');
+            $table->enum('status', ['draft', 'open', 'paused', 'closed', 'published', 'active'])->default('open');
             $table->date('posted_date')->nullable();
             $table->json('metadata')->nullable();
             $table->softDeletes();

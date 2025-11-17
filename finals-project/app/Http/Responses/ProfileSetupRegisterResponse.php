@@ -2,23 +2,21 @@
 
 namespace App\Http\Responses;
 
-use Illuminate\Http\RedirectResponse;
+use App\Support\DashboardRedirector;
+use Inertia\Inertia;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProfileSetupRegisterResponse implements RegisterResponseContract
 {
-    public function toResponse($request): RedirectResponse
+    public function toResponse($request): Response
     {
-        $user = $request->user();
+        $destination = DashboardRedirector::for($request->user());
 
-        if ($user && $user->needsRoleSelection()) {
-            return redirect()->route('account.select');
+        if ($request->header('X-Inertia')) {
+            return Inertia::location($destination);
         }
 
-        if ($user && $user->isEmployer()) {
-            return redirect()->route('employer.dashboard');
-        }
-
-        return redirect()->route('employee.dashboard');
+        return redirect()->to($destination);
     }
 }

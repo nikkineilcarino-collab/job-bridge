@@ -19,7 +19,7 @@ class ProfileSetupController extends Controller
         $user = $request->user();
 
         if (! $user->requiresProfileSetup()) {
-            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'employee.dashboard');
+            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'dashboard');
         }
 
         $applicant = $user->applicantProfile()->firstOrCreate([
@@ -27,7 +27,7 @@ class ProfileSetupController extends Controller
         ]);
 
         if ($user->hasCompletedProfile()) {
-            return redirect()->route('employee.dashboard');
+            return redirect()->route('dashboard');
         }
 
         $applicant->load('skills');
@@ -56,7 +56,7 @@ class ProfileSetupController extends Controller
         $user = $request->user();
 
         if (! $user->requiresProfileSetup()) {
-            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'employee.dashboard');
+            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'dashboard');
         }
 
         $applicant = $user->applicantProfile()->firstOrCreate([
@@ -127,7 +127,7 @@ class ProfileSetupController extends Controller
         $employeeProfile->save();
 
         return redirect()
-            ->route('employee.dashboard')
+            ->route('dashboard')
             ->with('status', 'Thanks! Your profile is ready to go.');
     }
 }

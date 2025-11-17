@@ -21,11 +21,27 @@ class EnsureAccountType
         }
 
         if ($type === 'employer' && ! $user->isEmployer()) {
-            return redirect()->route($user->isEmployee() ? 'employee.dashboard' : 'home');
+            if ($user->isEmployee()) {
+                return redirect()->route('dashboard');
+            }
+
+            if ($user->hasRole('admin')) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('home');
         }
 
         if ($type === 'employee' && ! $user->isEmployee()) {
-            return redirect()->route($user->isEmployer() ? 'employer.dashboard' : 'home');
+            if ($user->isEmployer()) {
+                return redirect()->route('employer.dashboard');
+            }
+
+            if ($user->hasRole('admin')) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('home');
         }
 
         return $next($request);

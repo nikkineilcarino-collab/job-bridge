@@ -14,6 +14,22 @@ class Job extends Model
     /** @use HasFactory<\Database\Factories\JobFactory> */
     use HasFactory, SoftDeletes;
 
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_OPEN = 'open';
+    public const STATUS_PAUSED = 'paused';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_PUBLISHED = 'published';
+    public const STATUS_ACTIVE = 'active';
+
+    /**
+     * Statuses that should be visible on the public job board.
+     */
+    private const PUBLISHED_STATUSES = [
+        self::STATUS_OPEN,
+        self::STATUS_PUBLISHED,
+        self::STATUS_ACTIVE,
+    ];
+
     protected $fillable = [
         'employer_id',
         'title',
@@ -87,5 +103,10 @@ class Job extends Model
         $matches = count(array_intersect($required, $candidate));
 
         return (int) round(($matches / max(count($required), 1)) * 100);
+    }
+
+    public function scopePublished($query)
+    {
+        return $query->whereIn('status', self::PUBLISHED_STATUSES);
     }
 }

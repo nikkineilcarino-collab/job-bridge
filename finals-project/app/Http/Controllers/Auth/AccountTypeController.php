@@ -13,7 +13,7 @@ class AccountTypeController extends Controller
     public function show(Request $request)
     {
         if (! $request->user()->needsRoleSelection()) {
-            return redirect()->route($request->user()->isEmployer() ? 'employer.dashboard' : 'employee.dashboard');
+            return redirect()->route($request->user()->isEmployer() ? 'employer.dashboard' : 'dashboard');
         }
 
         return view('auth.choose-role');
@@ -29,6 +29,7 @@ class AccountTypeController extends Controller
         $user->update(['user_type' => $request->string('user_type')]);
 
         if ($user->isEmployer()) {
+            $user->ensureEmployerAccount();
             $user->employerProfile()->firstOrCreate();
 
             return redirect()->route('employer.dashboard')
@@ -37,7 +38,7 @@ class AccountTypeController extends Controller
 
         $user->employeeProfile()->firstOrCreate();
 
-        return redirect()->route('employee.dashboard')
+        return redirect()->route('dashboard')
             ->with('status', 'Welcome! Explore gigs tailored for you.');
     }
 }

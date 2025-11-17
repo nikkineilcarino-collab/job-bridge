@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @livewireStyles
     <style>
         :root {
             color-scheme: dark;
@@ -195,23 +196,34 @@
 <body>
     <header>
         <div class="nav-shell">
-            <a href="{{ route('home') }}" class="brand">
+            <a wire:navigate href="{{ route('home') }}" class="brand">
                 <span class="brand-icon">JB</span>
                 <span>JobBridge</span>
             </a>
             <nav class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#jobs">Live Jobs</a>
-                <a href="#skills">Skill Graph</a>
+                <a wire:navigate href="{{ route('features') }}">Features</a>
+                <a wire:navigate href="{{ route('jobs.live') }}">Live Jobs</a>
+                <a wire:navigate href="{{ route('skills.graph') }}">Skill Graph</a>
                 @auth
-                    @if(auth()->user()->hasRole('admin'))
-                        <a href="{{ route('dashboard') }}">Admin</a>
-                    @endif
-                    @if(auth()->user()->isEmployer())
-                        <a href="{{ route('employer.dashboard') }}">Employer</a>
-                    @endif
-                    @if(auth()->user()->isEmployee())
-                        <a href="{{ route('employee.dashboard') }}">Employee</a>
+                    @php
+                        $user = auth()->user();
+                        $dashboardRoute = null;
+                        $dashboardLabel = null;
+
+                        if ($user->hasRole('admin')) {
+                            $dashboardRoute = route('admin.dashboard');
+                            $dashboardLabel = 'Admin';
+                        } elseif ($user->isEmployer()) {
+                            $dashboardRoute = route('employer.dashboard');
+                            $dashboardLabel = 'Employer';
+                        } elseif ($user->isEmployee()) {
+                            $dashboardRoute = route('dashboard');
+                            $dashboardLabel = 'Employee';
+                        }
+                    @endphp
+
+                    @if ($dashboardRoute)
+                        <a wire:navigate href="{{ $dashboardRoute }}">{{ $dashboardLabel }}</a>
                     @endif
                 @endauth
             </nav>
@@ -219,13 +231,11 @@
                 @auth
                     <span class="chip">Hi, {{ Str::limit(auth()->user()->name, 14) }}</span>
                     @if (auth()->user()->needsRoleSelection())
-                        <a class="chip" href="{{ route('account.select') }}">Choose account</a>
+                        <a class="chip" wire:navigate href="{{ route('account.select') }}">Choose account</a>
                     @elseif(auth()->user()->isEmployer())
-                        <a class="chip" href="{{ route('employer.dashboard') }}">Dashboard</a>
+                        <a class="chip" wire:navigate href="{{ route('employer.dashboard') }}">Dashboard</a>
                     @elseif(auth()->user()->isEmployee())
-                        <a class="chip" href="{{ route('employee.dashboard') }}">Dashboard</a>
-                    @elseif(auth()->user()->hasRole('admin'))
-                        <a class="chip" href="{{ route('dashboard') }}">Admin</a>
+                        <a class="chip" wire:navigate href="{{ route('dashboard') }}">Dashboard</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                         @csrf
@@ -234,8 +244,8 @@
                         </button>
                     </form>
                 @else
-                    <a class="chip" href="{{ url('/login') }}">Login</a>
-                    <a class="chip" href="{{ url('/register') }}">Create account</a>
+                    <a class="chip" wire:navigate href="{{ url('/login') }}">Login</a>
+                    <a class="chip" wire:navigate href="{{ url('/register') }}">Create account</a>
                 @endauth
             </div>
         </div>
@@ -255,6 +265,7 @@
         </div>
     @endif
 
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

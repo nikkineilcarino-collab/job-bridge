@@ -2,27 +2,34 @@
 
 namespace App\Http\Responses;
 
-use Illuminate\Http\RedirectResponse;
+use App\Support\DashboardRedirector;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ProfileAwareLoginResponse implements LoginResponseContract
 {
-    public function toResponse($request): RedirectResponse
+    public function toResponse($request): SymfonyResponse
     {
-        $user = $request->user();
+        $destination = $this->determineDestination($request);
 
-        if ($user && $user->needsRoleSelection()) {
-            return redirect()->route('account.select');
+        return $this->respond($request, $destination);
+    }
+
+    private function determineDestination(Request $request): string
+    {
+        $default = DashboardRedirector::for($request->user());
+
+        return $request->session()->pull('url.intended', $default);
+    }
+
+    private function respond(Request $request, string $url): SymfonyResponse
+    {
+        if ($request->header('X-Inertia')) {
+            return Inertia::location($url);
         }
 
-        if ($user && $user->isEmployer()) {
-            return redirect()->intended(route('employer.dashboard'));
-        }
-
-        if ($user && $user->isEmployee()) {
-            return redirect()->intended(route('employee.dashboard'));
-        }
-
-        return redirect()->intended(route('dashboard'));
+        return redirect()->to($url);
     }
 }

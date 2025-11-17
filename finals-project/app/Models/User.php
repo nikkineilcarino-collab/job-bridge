@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Applicant;
+use App\Models\Dispute;
+use App\Models\EmployeeProfile;
+use App\Models\Employer;
+use App\Models\EmployerProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use App\Models\EmployerProfile;
-use App\Models\EmployeeProfile;
-use App\Models\Applicant;
-use App\Models\Employer;
-use App\Models\Dispute;
 
 class User extends Authenticatable
 {
@@ -67,6 +67,9 @@ class User extends Authenticatable
     public const TYPE_EMPLOYER = 'employer';
     public const TYPE_EMPLOYEE = 'employee';
 
+    /**
+     * Reported disputes relationship.
+     */
     public function disputesReported()
     {
         return $this->hasMany(Dispute::class, 'reported_by');
@@ -126,5 +129,29 @@ class User extends Authenticatable
     public function hasCompletedProfile(): bool
     {
         return true;
+    }
+
+    /**
+     * Ensure the user has an employer record with sensible defaults.
+     */
+    public function ensureEmployerAccount(): Employer
+    {
+        return $this->employer()->firstOrCreate(
+            ['user_id' => $this->id],
+            [
+                'company_name' => $this->name ? "{$this->name} Company" : 'My Company',
+                'contact_email' => $this->email,
+            ]
+        );
+    }
+
+    /**
+     * Ensure the user has an applicant profile.
+     */
+    public function ensureApplicantProfile(): Applicant
+    {
+        return $this->applicantProfile()->firstOrCreate([
+            'user_id' => $this->id,
+        ]);
     }
 }

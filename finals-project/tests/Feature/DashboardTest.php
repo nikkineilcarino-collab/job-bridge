@@ -14,7 +14,7 @@ class DashboardTest extends TestCase
 
     public function test_guests_are_redirected_to_the_login_page()
     {
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_authenticated_admin_users_can_visit_the_dashboard()
@@ -34,7 +34,7 @@ class DashboardTest extends TestCase
 
         $this->actingAs($user);
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('admin.dashboard'))->assertOk();
     }
 
     public function test_non_admin_users_cannot_visit_the_dashboard()
@@ -43,6 +43,6 @@ class DashboardTest extends TestCase
 
         $this->actingAs($user);
 
-        $this->get(route('dashboard'))->assertForbidden();
+        $this->get(route('admin.dashboard'))->assertForbidden();
     }
 }

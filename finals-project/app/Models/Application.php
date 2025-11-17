@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 
 class Application extends Model
 {
@@ -17,6 +18,7 @@ class Application extends Model
         'job_id',
         'applicant_id',
         'status',
+        'status_changed_at',
         'apply_date',
         'cover_letter',
         'skill_snapshot',
@@ -26,7 +28,28 @@ class Application extends Model
     protected $casts = [
         'apply_date' => 'date',
         'skill_snapshot' => 'array',
+        'status_changed_at' => 'datetime',
     ];
+
+    protected static ?bool $hasStatusChangedColumn = null;
+
+    protected static function booted(): void
+    {
+        static::saving(function (Application $application) {
+            if ($application->isDirty('status') && static::statusChangedColumnExists()) {
+                $application->status_changed_at = now();
+            }
+        });
+    }
+
+    protected static function statusChangedColumnExists(): bool
+    {
+        if (static::$hasStatusChangedColumn === null) {
+            static::$hasStatusChangedColumn = Schema::hasColumn('applications', 'status_changed_at');
+        }
+
+        return static::$hasStatusChangedColumn;
+    }
 
     public function job(): BelongsTo
     {
