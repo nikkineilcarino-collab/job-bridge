@@ -4,21 +4,15 @@
 
 @php
     $employeeMenu = [
-        ['label' => 'Dashboard overview', 'route' => 'dashboard', 'aliases' => ['employee.dashboard']],
-        ['label' => 'Browse jobs', 'route' => 'employee.jobs'],
-        ['label' => 'My applications', 'route' => 'employee.applications'],
-        ['label' => 'Saved jobs', 'route' => 'employee.saved-jobs'],
-        ['label' => 'Messages / Inbox', 'route' => 'employee.messages'],
-        ['label' => 'Contracts & engagements', 'route' => 'employee.contracts'],
-        ['label' => 'Profile & resume', 'route' => 'employee.profile'],
-        ['label' => 'Account settings', 'route' => 'employee.settings'],
+        ['label' => 'Dashboard overview', 'routes' => ['dashboard', 'employee.dashboard']],
+        ['label' => 'Browse jobs', 'routes' => ['employee.jobs']],
+        ['label' => 'My applications', 'routes' => ['employee.applications']],
+        ['label' => 'Saved jobs', 'routes' => ['employee.saved-jobs']],
+        ['label' => 'Messages / Inbox', 'routes' => ['employee.messages']],
+        ['label' => 'Contracts & engagements', 'routes' => ['employee.contracts']],
+        ['label' => 'Profile & resume', 'routes' => ['employee.profile']],
+        ['label' => 'Account settings', 'routes' => ['employee.settings']],
     ];
-
-    $isActive = function ($item) {
-        $routes = collect([$item['route'], ...($item['aliases'] ?? [])]);
-
-        return $routes->contains(fn ($name) => request()->routeIs($name));
-    };
 @endphp
 
 @section('content')
@@ -27,9 +21,10 @@
             <h3>Employee Menu</h3>
             <ul style="list-style:none;padding-left:0;display:flex;flex-direction:column;gap:0.5rem;">
                 @foreach ($employeeMenu as $item)
-                    @php($active = $isActive($item))
+                    @php($routes = $item['routes'])
+                    @php($active = request()->routeIs(...$routes))
                     <li>
-                        <a wire:navigate href="{{ route($item['route']) }}"
+                        <a wire:navigate href="{{ route($routes[0]) }}"
                             style="display:block;padding:0.6rem 0.85rem;border-radius:0.65rem;font-weight:500;
                             color:{{ $active ? '#fff' : '#cbd5f5' }};
                             background:{{ $active ? 'linear-gradient(90deg, #8257e5, #3a86ff)' : 'transparent' }};

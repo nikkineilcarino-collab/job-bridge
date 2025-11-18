@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Contract;
+use App\Models\Conversation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,5 +59,15 @@ class Applicant extends Model
     public function interviews(): HasManyThrough
     {
         return $this->hasManyThrough(Interview::class, Application::class);
+    }
+
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(Contract::class);
+    }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
     }
 }

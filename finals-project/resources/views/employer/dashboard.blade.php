@@ -14,14 +14,14 @@
                 <li><a href="#">Shortlist candidates</a></li>
                 <li><a href="#">Messages / Inbox</a></li>
                 <li><a href="#">Contracts & talent</a></li>
-                <li><a href="#">Billing & payments</a></li>
+                
                 <li><a href="#">Company profile & settings</a></li>
             </ul>
         </aside>
         <section class="glass" style="display:flex;flex-direction:column;gap:2rem;">
             <div>
                 <h1>Employer dashboard</h1>
-                <p class="muted">This is where job creators see their stats, applicants, and billing info.</p>
+                <p class="muted">This is where job creators see their stats, applicants, and hiring insights.</p>
             </div>
 
             <div class="section" style="margin:0;padding:0;">
@@ -83,30 +83,6 @@
 
             <div class="section" style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:0;padding:0;">
                 <article class="glass" style="padding:1.25rem;">
-                    <h2>Billing & payments</h2>
-                    <p class="muted">Your subscription is active. Next invoice scheduled for <strong>Dec 5</strong>.</p>
-                    <ul style="list-style:none;padding:0;margin:1rem 0 0 0;display:grid;gap:0.75rem;">
-                        <li>
-                            <div style="display:flex;justify-content:space-between;">
-                                <span>Invoice #2451</span>
-                                <span class="chip">Paid</span>
-                            </div>
-                        </li>
-                        <li>
-                            <div style="display:flex;justify-content:space-between;">
-                                <span>Invoice #2440</span>
-                                <span class="chip">Paid</span>
-                            </div>
-                        </li>
-                        <li>
-                            <div style="display:flex;justify-content:space-between;">
-                                <span>Pro seat add-on</span>
-                                <span class="chip" style="background:rgba(37,99,235,0.18);">Active</span>
-                            </div>
-                        </li>
-                    </ul>
-                </article>
-                <article class="glass" style="padding:1.25rem;">
                     <h2>Company completion</h2>
                     <p class="muted">Complete your company profile to boost candidate trust.</p>
                     <div style="margin:1rem 0;">
@@ -117,7 +93,6 @@
                     </div>
                     <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.5rem;font-size:0.95rem;">
                         <li>✔ Brand story</li>
-                        <li>✔ Billing details</li>
                         <li>◻ Upload hiring guidelines</li>
                         <li>◻ Add culture photos</li>
                     </ul>

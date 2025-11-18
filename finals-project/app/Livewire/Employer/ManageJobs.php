@@ -30,6 +30,7 @@ class ManageJobs extends Component
         $employer = auth()->user()->ensureEmployerAccount();
 
         $jobs = $employer->jobs()
+            ->withCount('applications')
             ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
             ->latest()
             ->paginate(8);

@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Employee;
 
-use App\Models\Application;
 use App\Models\Interview;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\On;
@@ -16,6 +15,7 @@ class DashboardOverview extends Component
     public Collection $recentApplications;
 
     public ?Interview $nextInterview = null;
+    private array $activeStatuses = ['pending', 'reviewed', 'interview'];
 
     public function mount(): void
     {
@@ -23,6 +23,8 @@ class DashboardOverview extends Component
     }
 
     #[On('application-created')]
+    #[On('application-updated')]
+    #[On('interview-updated')]
     public function hydrateData(): void
     {
         $user = auth()->user();
@@ -33,9 +35,8 @@ class DashboardOverview extends Component
             ->latest('updated_at')
             ->get();
 
-        $activeStatuses = ['pending', 'reviewed', 'interview', 'applied'];
         $this->stats = [
-            'Active applications' => $applications->whereIn('status', $activeStatuses)->count(),
+            'Active applications' => $applications->whereIn('status', $this->activeStatuses)->count(),
             'Interviews scheduled' => Interview::whereHas('application', fn ($q) => $q->where('applicant_id', $applicant->id))
                 ->where('scheduled_time', '>=', now())
                 ->count(),

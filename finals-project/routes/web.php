@@ -20,7 +20,6 @@ use App\Livewire\Employee\DashboardOverview as EmployeeDashboardOverview;
 use App\Livewire\Employee\MessagesInbox as EmployeeMessagesInbox;
 use App\Livewire\Employee\ProfileResume;
 use App\Livewire\Employee\SavedJobs;
-use App\Livewire\Employer\BillingPayments;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\ContractsTalent;
 use App\Livewire\Employer\DashboardOverview as EmployerDashboardOverview;
@@ -69,7 +68,6 @@ Route::middleware(['auth', 'verified', 'account.type:employer'])
         Route::get('/shortlist', ShortlistCandidates::class)->name('shortlist');
         Route::get('/messages', EmployerMessagesInbox::class)->name('messages');
         Route::get('/contracts', ContractsTalent::class)->name('contracts');
-        Route::get('/billing', BillingPayments::class)->name('billing');
         Route::get('/profile', CompanyProfile::class)->name('profile');
     });
 

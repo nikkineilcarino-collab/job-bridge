@@ -31,7 +31,7 @@
                     <tr>
                         <td style="padding:0.6rem 0;">{{ $job->title }}</td>
                         <td>{{ ucfirst($job->status) }}</td>
-                        <td>{{ $job->applications()->count() }}</td>
+                        <td>{{ $job->applications_count }}</td>
                         <td>{{ optional($job->posted_date)->format('M d, Y') }}</td>
                         <td style="display:flex;gap:0.35rem;">
                             <button wire:click="updateStatus({{ $job->id }}, 'open')" class="chip">Open</button>
