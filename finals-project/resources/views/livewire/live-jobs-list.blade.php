@@ -8,21 +8,25 @@
             style="flex:1;min-width:200px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
         <input type="text" wire:model.live.debounce.400ms="location" placeholder="Location"
             style="width:170px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-        <select wire:model.live="type"
-            style="width:150px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
+        <select wire:model.live="type" class="livejobs-filter">
             <option value="">Any type</option>
             <option value="full_time">Full time</option>
             <option value="part_time">Part time</option>
             <option value="contract">Contract</option>
         </select>
-        <select wire:model.live="mode"
-            style="width:150px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
+        <select wire:model.live="mode" class="livejobs-filter">
             <option value="">Any mode</option>
             <option value="onsite">On-site</option>
             <option value="remote">Remote</option>
             <option value="hybrid">Hybrid</option>
         </select>
     </div>
+
+    @if ($statusMessage)
+        <div class="chip" style="align-self:flex-start;background:rgba(16,185,129,0.25);color:#fff;">
+            {{ $statusMessage }}
+        </div>
+    @endif
 
     <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
         @forelse ($jobs as $job)
@@ -40,7 +44,20 @@
                     @endif
                     <span class="chip">Posted {{ optional($job->created_at)->diffForHumans() }}</span>
                 </div>
-                <a href="#" class="chip" style="align-self:flex-start;">Apply on JobBridge</a>
+                @guest
+                    <a href="{{ route('register') }}"
+                        class="chip" style="align-self:flex-start;background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;">
+                        Apply on JobBridge
+                    </a>
+                @else
+                    @if (auth()->user()->isEmployee())
+                        <button type="button" wire:click="apply({{ $job->id }})"
+                            wire:loading.attr="disabled" wire:target="apply({{ $job->id }})"
+                            class="chip" style="align-self:flex-start;border:none;background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;cursor:pointer;">
+                            Apply on JobBridge
+                        </button>
+                    @endif
+                @endguest
             </article>
         @empty
             <p class="muted">No live jobs match your filters yet.</p>
@@ -51,3 +68,23 @@
         {{ $jobs->links() }}
     </div>
 </div>
+
+@once
+    @push('styles')
+        <style>
+            .livejobs-filter {
+                width: 150px;
+                padding: 0.65rem;
+                border-radius: 0.75rem;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                background: rgba(15, 23, 42, 0.9);
+                color: #fff;
+            }
+
+            .livejobs-filter option {
+                background: #0f172a;
+                color: #fff;
+            }
+        </style>
+    @endpush
+@endonce

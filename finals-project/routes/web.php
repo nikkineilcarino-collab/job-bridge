@@ -28,6 +28,7 @@ use App\Livewire\Employer\ManageJobs;
 use App\Livewire\Employer\MessagesInbox as EmployerMessagesInbox;
 use App\Livewire\Employer\PostJob;
 use App\Livewire\Employer\ShortlistCandidates;
+use App\Livewire\TalentDirectory;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -35,6 +36,7 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/live-jobs', 'live-jobs')->name('jobs.live');
 Route::view('/skill-graph', 'pages.skill-graph')->name('skills.graph');
+Route::get('/talents', TalentDirectory::class)->name('talents');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/choose-account-type', [AccountTypeController::class, 'show'])->name('account.select');
     Route::post('/choose-account-type', [AccountTypeController::class, 'store'])->name('account.select.store');

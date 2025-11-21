@@ -204,6 +204,7 @@
                 <a wire:navigate href="{{ route('features') }}">Features</a>
                 <a wire:navigate href="{{ route('jobs.live') }}">Live Jobs</a>
                 <a wire:navigate href="{{ route('skills.graph') }}">Skill Graph</a>
+                <a wire:navigate href="{{ route('talents') }}">Talent Directory</a>
                 @auth
                     @php
                         $user = auth()->user();

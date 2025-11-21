@@ -21,7 +21,6 @@
                 </p>
                 <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
                     <a class="primary-btn" href="#jobs">Explore live opportunities</a>
-                    <a class="chip" href="#forms">Post a role</a>
                 </div>
             </div>
             <div class="grid grid-3" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
@@ -80,124 +79,7 @@
         </div>
     </section>
 
-    <section class="section" id="forms">
-        <h2>Act instantly</h2>
-        <div class="grid grid-3">
-            <form class="glass" method="POST" action="{{ route('jobs.store') }}">
-                @csrf
-                <h3>Post a role</h3>
-                <p class="muted">Employers can publish requisitions in seconds.</p>
-                <label>Employer
-                    <select name="employer_id" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        @foreach ($employers as $employer)
-                            <option value="{{ $employer->id }}">{{ $employer->company_name }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>Title
-                    <input type="text" name="title" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                </label>
-                <label>Location
-                    <input type="text" name="location" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                </label>
-                <label>Employment Type
-                    <select name="employment_type" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        <option value="full_time">Full time</option>
-                        <option value="part_time">Part time</option>
-                        <option value="contract">Contract</option>
-                    </select>
-                </label>
-                <label>Work Setup
-                    <select name="work_setup" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        <option value="onsite">On-site</option>
-                        <option value="hybrid">Hybrid</option>
-                        <option value="remote">Remote</option>
-                    </select>
-                </label>
-                <label>Role Highlights
-                    <textarea name="description" rows="3" required style="width:100%; padding:0.75rem; margin-top:0.5rem;"></textarea>
-                </label>
-                <label>Requirements
-                    <textarea name="requirements" rows="2" style="width:100%; padding:0.75rem; margin-top:0.5rem;"></textarea>
-                </label>
-                <label>Salary Range
-                    <input type="text" name="salary_range" style="width:100%; padding:0.75rem; margin-top:0.5rem;" placeholder="₱40k - ₱60k">
-                </label>
-                <label>Tag Skills
-                    <select name="skills[]" multiple style="width:100%; padding:0.75rem; margin-top:0.5rem; min-height:110px;">
-                        @foreach ($skills as $skill)
-                            <option value="{{ $skill->id }}">{{ $skill->name }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <button class="primary-btn" type="submit">Publish role</button>
-            </form>
-
-            <form class="glass" method="POST" action="{{ route('applications.store') }}">
-                @csrf
-                <h3>Instant apply</h3>
-                <p class="muted">Use your saved resume & skill tags.</p>
-                <label>Applicant
-                    <select name="applicant_id" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        @foreach ($applicants as $applicant)
-                            <option value="{{ $applicant->id }}">{{ $applicant->user->name }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>Job
-                    <select name="job_id" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        @foreach ($jobs as $job)
-                            <option value="{{ $job->id }}">{{ $job->title }} ({{ optional($job->employer)->company_name }})</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>Cover Letter
-                    <textarea name="cover_letter" rows="4" style="width:100%; padding:0.75rem; margin-top:0.5rem;"></textarea>
-                </label>
-                <button class="primary-btn" type="submit">Submit application</button>
-            </form>
-
-            <form class="glass" method="POST" action="{{ route('disputes.store') }}">
-                @csrf
-                <h3>Report concern</h3>
-                <p class="muted">Admins receive flagged content instantly.</p>
-                <label>Reporter
-                    <select id="reporter-select" name="reported_by" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        @foreach ($applicants as $applicant)
-                            <option data-role="applicant" value="{{ $applicant->user_id }}">{{ $applicant->user->name }} (Applicant)</option>
-                        @endforeach
-                        @foreach ($employers as $employer)
-                            <option data-role="employer" value="{{ $employer->user_id }}">{{ $employer->user->name }} (Employer)</option>
-                        @endforeach
-                    </select>
-                </label>
-                <input type="hidden" name="reporter_role" id="reporter-role" value="applicant">
-                <label>Target Type
-                    <select name="target_type" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        <option value="App\Models\Job">Job</option>
-                        <option value="App\Models\Application">Application</option>
-                        <option value="App\Models\Interview">Interview</option>
-                    </select>
-                </label>
-                <label>Target ID
-                    <input type="number" name="target_id" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                </label>
-                <label>Type
-                    <select name="type" required style="width:100%; padding:0.75rem; margin-top:0.5rem;">
-                        <option value="job">Job Issue</option>
-                        <option value="application">Application</option>
-                        <option value="interview">Interview</option>
-                        <option value="profile">Profile</option>
-                        <option value="other">Other</option>
-                    </select>
-                </label>
-                <label>Details
-                    <textarea name="description" rows="4" style="width:100%; padding:0.75rem; margin-top:0.5rem;"></textarea>
-                </label>
-                <button class="primary-btn" type="submit">File dispute</button>
-            </form>
-        </div>
-    </section>
+    
 
     <section class="section" id="skills">
         <h2>Skill intelligence</h2>

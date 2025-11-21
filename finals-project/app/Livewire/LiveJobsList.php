@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Application;
 use App\Models\Job;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -15,6 +16,7 @@ class LiveJobsList extends Component
     public string $location = '';
     public string $type = '';
     public string $mode = '';
+    public ?string $statusMessage = null;
 
     protected $queryString = [
         'keyword' => ['except' => ''],
@@ -24,6 +26,11 @@ class LiveJobsList extends Component
     ];
 
     protected $listeners = ['job-created' => '$refresh'];
+
+    public function mount(): void
+    {
+        $this->statusMessage = session('live-jobs-message');
+    }
 
     public function updatingKeyword(): void
     {
@@ -43,6 +50,42 @@ class LiveJobsList extends Component
     public function updatingMode(): void
     {
         $this->resetPage();
+    }
+
+    public function apply(int $jobId)
+    {
+        if (! auth()->check()) {
+            session()->put('url.intended', route('jobs.live', ['apply' => $jobId]));
+
+            return redirect()->route('login');
+        }
+
+        $user = auth()->user();
+
+        if ($user->isEmployer()) {
+            return;
+        }
+
+        $applicant = $user->ensureApplicantProfile();
+
+        $job = Job::published()->findOrFail($jobId);
+
+        $application = Application::firstOrCreate(
+            [
+                'job_id' => $job->id,
+                'applicant_id' => $applicant->id,
+            ],
+            [
+                'status' => 'pending',
+                'apply_date' => now(),
+            ]
+        );
+
+        $this->statusMessage = $application->wasRecentlyCreated
+            ? 'Application submitted!'
+            : 'You already applied to this job.';
+
+        $this->dispatch('application-created');
     }
 
     public function render(): View
