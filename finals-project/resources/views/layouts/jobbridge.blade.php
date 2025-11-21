@@ -69,10 +69,11 @@
 
         .nav-dropdown {
             position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .nav-dropdown-menu {
-            display: none;
             position: absolute;
             top: 120%;
             left: 0;
@@ -85,11 +86,20 @@
             z-index: 25;
             display: grid;
             gap: 0.35rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            pointer-events: none;
+            transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
         }
 
         .nav-dropdown:hover .nav-dropdown-menu,
-        .nav-dropdown:focus-within .nav-dropdown-menu {
-            display: grid;
+        .nav-dropdown:focus-within .nav-dropdown-menu,
+        .nav-dropdown.open .nav-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
         }
 
         .brand {
@@ -232,7 +242,7 @@
                 <a wire:navigate href="{{ route('skills.graph') }}">Skill Graph</a>
                 <a wire:navigate href="{{ route('talents') }}">Talent Directory</a>
                 <div class="nav-dropdown">
-                    <a wire:navigate href="{{ route('support.qa') }}">Support</a>
+                    <a wire:navigate href="{{ route('support.qa') }}" class="nav-dropdown-trigger" tabindex="0">Support</a>
                     <div class="nav-dropdown-menu">
                         <a wire:navigate href="{{ route('support.qa') }}">Q&A</a>
                         <a wire:navigate href="{{ route('support.contact') }}">Send Message to Us</a>
@@ -303,5 +313,89 @@
 
     @livewireScripts
     @stack('scripts')
+    @once
+        <script>
+            (() => {
+                const CLOSE_DELAY = 180;
+                let docListenersBound = false;
+
+                const closeAllDropdowns = () => {
+                    document.querySelectorAll('.nav-dropdown.open').forEach((el) => el.classList.remove('open'));
+                };
+
+                const bindDocumentGuards = () => {
+                    if (docListenersBound) return;
+                    docListenersBound = true;
+
+                    document.addEventListener('click', (e) => {
+                        if (!e.target.closest('.nav-dropdown')) {
+                            closeAllDropdowns();
+                        }
+                    });
+
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            closeAllDropdowns();
+                        }
+                    });
+                };
+
+                const initSupportDropdown = () => {
+                    const dropdown = document.querySelector('.nav-dropdown');
+                    if (!dropdown || dropdown.dataset.bound === 'true') return;
+                    dropdown.dataset.bound = 'true';
+                    bindDocumentGuards();
+
+                    const trigger = dropdown.querySelector('.nav-dropdown-trigger');
+                    const menu = dropdown.querySelector('.nav-dropdown-menu');
+                    let closeTimer = null;
+
+                    const open = () => {
+                        clearTimeout(closeTimer);
+                        dropdown.classList.add('open');
+                    };
+
+                    const close = () => {
+                        clearTimeout(closeTimer);
+                        dropdown.classList.remove('open');
+                    };
+
+                    const scheduleClose = () => {
+                        clearTimeout(closeTimer);
+                        closeTimer = setTimeout(() => {
+                            const hasPointer = dropdown.matches(':hover');
+                            const hasFocus = dropdown.contains(document.activeElement);
+                            if (!hasPointer && !hasFocus) {
+                                close();
+                            }
+                        }, CLOSE_DELAY);
+                    };
+
+                    dropdown.addEventListener('pointerenter', open);
+                    dropdown.addEventListener('pointerleave', scheduleClose);
+
+                    dropdown.addEventListener('focusin', open);
+                    dropdown.addEventListener('focusout', () => {
+                        requestAnimationFrame(() => {
+                            if (!dropdown.contains(document.activeElement)) {
+                                scheduleClose();
+                            }
+                        });
+                    });
+
+                    trigger?.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        dropdown.classList.contains('open') ? close() : open();
+                    });
+
+                    menu?.addEventListener('pointerover', () => clearTimeout(closeTimer));
+                    menu?.addEventListener('pointermove', () => clearTimeout(closeTimer));
+                };
+
+                document.addEventListener('DOMContentLoaded', initSupportDropdown);
+                document.addEventListener('livewire:navigated', initSupportDropdown);
+            })();
+        </script>
+    @endonce
 </body>
 </html>
