@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\SupportController;
 use App\Livewire\Admin\AnalyticsOverview;
 use App\Livewire\Admin\DisputesCenter;
 use App\Livewire\Admin\EmployerVerification;
@@ -36,6 +37,13 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/live-jobs', 'live-jobs')->name('jobs.live');
 Route::view('/skill-graph', 'pages.skill-graph')->name('skills.graph');
+Route::prefix('support')->name('support.')->group(function () {
+    Route::get('/qa', [SupportController::class, 'qa'])->name('qa');
+    Route::get('/help', [SupportController::class, 'help'])->name('help');
+    Route::get('/contact', [SupportController::class, 'contact'])->name('contact');
+    Route::get('/report', [SupportController::class, 'report'])->name('report');
+    Route::post('/send', [SupportController::class, 'send'])->name('send');
+});
 Route::get('/talents', TalentDirectory::class)->name('talents');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/choose-account-type', [AccountTypeController::class, 'show'])->name('account.select');

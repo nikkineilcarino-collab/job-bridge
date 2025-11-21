@@ -60,10 +60,36 @@
             gap: 1.4rem;
             font-size: 0.95rem;
             color: #c4d0f2;
+            align-items: center;
         }
 
         .nav-links a:hover {
             color: #ffffff;
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 120%;
+            left: 0;
+            min-width: 220px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px;
+            padding: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            z-index: 25;
+            display: grid;
+            gap: 0.35rem;
+        }
+
+        .nav-dropdown:hover .nav-dropdown-menu,
+        .nav-dropdown:focus-within .nav-dropdown-menu {
+            display: grid;
         }
 
         .brand {
@@ -205,6 +231,15 @@
                 <a wire:navigate href="{{ route('jobs.live') }}">Live Jobs</a>
                 <a wire:navigate href="{{ route('skills.graph') }}">Skill Graph</a>
                 <a wire:navigate href="{{ route('talents') }}">Talent Directory</a>
+                <div class="nav-dropdown">
+                    <a wire:navigate href="{{ route('support.qa') }}">Support</a>
+                    <div class="nav-dropdown-menu">
+                        <a wire:navigate href="{{ route('support.qa') }}">Q&A</a>
+                        <a wire:navigate href="{{ route('support.contact') }}">Send Message to Us</a>
+                        <a wire:navigate href="{{ route('support.report') }}">Report an Issue</a>
+                        <a wire:navigate href="{{ route('support.help') }}">Help Center</a>
+                    </div>
+                </div>
                 @auth
                     @php
                         $user = auth()->user();
