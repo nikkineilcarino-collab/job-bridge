@@ -29,6 +29,7 @@ class User extends Authenticatable
         'password',
         'role',
         'user_type',
+        'is_suspended',
         'phone',
         'address',
         'language_preference',
@@ -61,6 +62,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'preferences' => 'array',
+            'is_suspended' => 'boolean',
         ];
     }
 

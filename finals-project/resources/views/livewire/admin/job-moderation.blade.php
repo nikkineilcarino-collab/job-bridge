@@ -4,13 +4,14 @@
             <h1 style="margin:0;">Job moderation</h1>
             <p class="muted" style="margin:0;">Approve, reject, or unpublish postings.</p>
         </div>
-        <select wire:model.live="filter"
-            style="padding:0.6rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-            <option value="active">Active</option>
-            <option value="draft">Draft</option>
-            <option value="closed">Closed</option>
-            <option value="flagged">Flagged</option>
-        </select>
+        <span class="bridge-select-wrapper">
+            <select wire:model.live="filter" class="bridge-select">
+                <option value="active">Active</option>
+                <option value="draft">Draft</option>
+                <option value="closed">Closed</option>
+                <option value="flagged">Flagged</option>
+            </select>
+        </span>
     </div>
 
     <div class="table-responsive">

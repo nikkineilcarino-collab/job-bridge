@@ -74,10 +74,12 @@
                         </label>
                     </div>
                     <label>Status
-                        <select wire:model.defer="form.status" style="width:100%;padding:0.6rem;margin-top:0.3rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-                            <option value="active">Active</option>
-                            <option value="ended">Ended</option>
-                        </select>
+                        <span class="bridge-select-wrapper" style="width:100%;margin-top:0.3rem;">
+                            <select wire:model.defer="form.status" class="bridge-select">
+                                <option value="active">Active</option>
+                                <option value="ended">Ended</option>
+                            </select>
+                        </span>
                     </label>
                     <label>Notes
                         <textarea wire:model.defer="form.notes" rows="3" style="width:100%;padding:0.6rem;margin-top:0.3rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;"></textarea>

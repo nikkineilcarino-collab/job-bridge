@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountType;
 use App\Http\Middleware\EnsureUserRole;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureViteResourcesAreAvailable;
 use App\Http\Middleware\ForceAppUrlForAssets;
 use App\Http\Middleware\HandleAppearance;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            EnsureUserIsActive::class,
         ]);
 
         $middleware->alias([

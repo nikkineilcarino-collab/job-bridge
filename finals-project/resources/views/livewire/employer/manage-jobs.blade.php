@@ -6,13 +6,14 @@
 
     <div style="margin-bottom:1rem;">
         <label>Status filter</label>
-        <select wire:model.live="statusFilter"
-            style="margin-left:0.5rem;padding:0.4rem 0.8rem;border-radius:0.65rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-            <option value="">All</option>
-            <option value="open">Open</option>
-            <option value="draft">Draft</option>
-            <option value="closed">Closed</option>
-        </select>
+        <span class="bridge-select-wrapper" style="margin-left:0.5rem;min-width:140px;">
+            <select wire:model.live="statusFilter" class="bridge-select">
+                <option value="">All</option>
+                <option value="open">Open</option>
+                <option value="draft">Draft</option>
+                <option value="closed">Closed</option>
+            </select>
+        </span>
     </div>
 
     <div class="glass" style="padding:1.25rem;">

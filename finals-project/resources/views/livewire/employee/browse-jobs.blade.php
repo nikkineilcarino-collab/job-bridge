@@ -18,13 +18,14 @@
             </div>
             <div>
                 <label style="font-size:0.85rem;color:#a5b4fc;">Job type</label>
-                <select wire:model.live="employmentType"
-                    style="width:100%;padding:0.65rem;margin-top:0.35rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-                    <option value="">Any</option>
-                    <option value="full_time">Full time</option>
-                    <option value="part_time">Part time</option>
-                    <option value="contract">Contract</option>
-                </select>
+                <span class="bridge-select-wrapper" style="width:100%;margin-top:0.35rem;">
+                    <select wire:model.live="employmentType" class="bridge-select">
+                        <option value="">Any</option>
+                        <option value="full_time">Full time</option>
+                        <option value="part_time">Part time</option>
+                        <option value="contract">Contract</option>
+                    </select>
+                </span>
             </div>
         </div>
     </div>

@@ -21,21 +21,23 @@
         </div>
         <div>
             <label>Employment type</label>
-            <select wire:model.defer="employmentType"
-                style="width:100%;padding:0.7rem;margin-top:0.35rem;border-radius:0.85rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-                <option value="full_time">Full time</option>
-                <option value="part_time">Part time</option>
-                <option value="contract">Contract</option>
-            </select>
+            <span class="bridge-select-wrapper" style="width:100%;margin-top:0.35rem;">
+                <select wire:model.defer="employmentType" class="bridge-select">
+                    <option value="full_time">Full time</option>
+                    <option value="part_time">Part time</option>
+                    <option value="contract">Contract</option>
+                </select>
+            </span>
         </div>
         <div>
             <label>Work setup</label>
-            <select wire:model.defer="workSetup"
-                style="width:100%;padding:0.7rem;margin-top:0.35rem;border-radius:0.85rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-                <option value="onsite">On-site</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="remote">Remote</option>
-            </select>
+            <span class="bridge-select-wrapper" style="width:100%;margin-top:0.35rem;">
+                <select wire:model.defer="workSetup" class="bridge-select">
+                    <option value="onsite">On-site</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="remote">Remote</option>
+                </select>
+            </span>
         </div>
         <div>
             <label>Salary range</label>

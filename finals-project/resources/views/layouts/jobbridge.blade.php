@@ -67,39 +67,18 @@
             color: #ffffff;
         }
 
-        .nav-dropdown {
-            position: relative;
-            display: flex;
-            align-items: center;
+        /* Navbar dropdown trigger should look like other nav links */
+        .nav-links .bridge-dropdown-trigger {
+            background: transparent;
+            border: none;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            color: inherit;
         }
 
-        .nav-dropdown-menu {
-            position: absolute;
-            top: 120%;
-            left: 0;
-            min-width: 220px;
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            border-radius: 12px;
-            padding: 0.75rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-            z-index: 25;
-            display: grid;
-            gap: 0.35rem;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(6px);
-            pointer-events: none;
-            transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
-        }
-
-        .nav-dropdown:hover .nav-dropdown-menu,
-        .nav-dropdown:focus-within .nav-dropdown-menu,
-        .nav-dropdown.open .nav-dropdown-menu {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
+        .nav-links .bridge-dropdown-trigger:hover {
+            color: #ffffff;
         }
 
         .brand {
@@ -148,7 +127,7 @@
             border-radius: 18px;
             padding: 1.75rem;
             position: relative;
-            overflow: hidden;
+            overflow: visible;
         }
 
         .chip {
@@ -216,6 +195,123 @@
             }
         }
 
+        /* Dropdown system */
+        .bridge-dropdown {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            overflow: visible;
+        }
+
+        .bridge-dropdown-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e2e8f0;
+            padding: 0.55rem 0.75rem;
+            border-radius: 12px;
+            font: inherit;
+        }
+
+        .bridge-dropdown-trigger:focus-visible {
+            outline: 2px solid rgba(130, 87, 229, 0.5);
+            outline-offset: 2px;
+        }
+
+        .bridge-dropdown-menu {
+            position: absolute;
+            inset-inline-start: 0;
+            inset-block-start: calc(100% + 0.4rem);
+            min-width: 200px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 14px;
+            padding: 0.75rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            z-index: 80;
+            display: grid;
+            gap: 0.35rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            pointer-events: none;
+            transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+        }
+
+        .bridge-dropdown.open > .bridge-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .bridge-dropdown-menu a,
+        .bridge-dropdown-menu button {
+            display: inline-flex;
+            width: 100%;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.4rem;
+            padding: 0.55rem 0.65rem;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #e2e8f0;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+        }
+
+        .bridge-dropdown-menu a:hover,
+        .bridge-dropdown-menu button:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Native select styling */
+        .bridge-select-wrapper {
+            position: relative;
+            display: inline-block;
+            min-width: 180px;
+        }
+
+        .bridge-select {
+            width: 100%;
+            padding: 0.55rem 2.25rem 0.55rem 0.85rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: #0b1220;
+            color: #e2e8f0;
+            font: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            line-height: 1.3;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        .bridge-select:focus {
+            outline: 2px solid rgba(130, 87, 229, 0.5);
+            outline-offset: 2px;
+        }
+
+        .bridge-select-wrapper::after {
+            content: "";
+            pointer-events: none;
+            position: absolute;
+            inset-inline-end: 0.85rem;
+            inset-block-start: 50%;
+            width: 0.65rem;
+            height: 0.65rem;
+            transform: translateY(-50%);
+            mask: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.41.59 6 5.17 10.59.59 12 2l-6 6-6-6L1.41.59Z' fill='%23ffffff'/%3E%3C/svg%3E") center/contain no-repeat;
+            background: #cbd5f5;
+        }
+
         @media (max-width: 768px) {
             .nav-shell {
                 flex-direction: column;
@@ -241,13 +337,11 @@
                 <a wire:navigate href="{{ route('jobs.live') }}">Live Jobs</a>
                 <a wire:navigate href="{{ route('skills.graph') }}">Skill Graph</a>
                 <a wire:navigate href="{{ route('talents') }}">Talent Directory</a>
-                <div class="nav-dropdown">
-                    <a wire:navigate href="{{ route('support.qa') }}" class="nav-dropdown-trigger" tabindex="0">Support</a>
-                    <div class="nav-dropdown-menu">
-                        <a wire:navigate href="{{ route('support.qa') }}">Q&A</a>
-                        <a wire:navigate href="{{ route('support.contact') }}">Send Message to Us</a>
-                        <a wire:navigate href="{{ route('support.report') }}">Report an Issue</a>
-                        <a wire:navigate href="{{ route('support.help') }}">Help Center</a>
+                <div class="bridge-dropdown">
+                    <a href="{{ route('support.qa') }}" class="bridge-dropdown-trigger" tabindex="0">Support</a>
+                    <div class="bridge-dropdown-menu">
+                        <a href="{{ route('support.qa') }}">Q&A</a>
+                        <a href="{{ route('support.help') }}">Help Center</a>
                     </div>
                 </div>
                 @auth
@@ -316,11 +410,10 @@
     @once
         <script>
             (() => {
-                const CLOSE_DELAY = 180;
                 let docListenersBound = false;
 
                 const closeAllDropdowns = () => {
-                    document.querySelectorAll('.nav-dropdown.open').forEach((el) => el.classList.remove('open'));
+                    document.querySelectorAll('.bridge-dropdown.open').forEach((el) => el.classList.remove('open'));
                 };
 
                 const bindDocumentGuards = () => {
@@ -328,7 +421,7 @@
                     docListenersBound = true;
 
                     document.addEventListener('click', (e) => {
-                        if (!e.target.closest('.nav-dropdown')) {
+                        if (!e.target.closest('.bridge-dropdown')) {
                             closeAllDropdowns();
                         }
                     });
@@ -338,62 +431,54 @@
                             closeAllDropdowns();
                         }
                     });
+
+                    window.addEventListener('popstate', closeAllDropdowns);
                 };
 
-                const initSupportDropdown = () => {
-                    const dropdown = document.querySelector('.nav-dropdown');
+                const bindDropdown = (dropdown) => {
                     if (!dropdown || dropdown.dataset.bound === 'true') return;
                     dropdown.dataset.bound = 'true';
                     bindDocumentGuards();
 
-                    const trigger = dropdown.querySelector('.nav-dropdown-trigger');
-                    const menu = dropdown.querySelector('.nav-dropdown-menu');
-                    let closeTimer = null;
+                    const trigger = dropdown.querySelector('.bridge-dropdown-trigger');
+                    const menu = dropdown.querySelector('.bridge-dropdown-menu');
 
-                    const open = () => {
-                        clearTimeout(closeTimer);
-                        dropdown.classList.add('open');
+                    const toggle = () => {
+                        const isOpen = dropdown.classList.contains('open');
+                        closeAllDropdowns();
+                        if (!isOpen) {
+                            dropdown.classList.add('open');
+                            menu?.querySelector('button, a, [tabindex]')?.focus?.();
+                        }
                     };
-
-                    const close = () => {
-                        clearTimeout(closeTimer);
-                        dropdown.classList.remove('open');
-                    };
-
-                    const scheduleClose = () => {
-                        clearTimeout(closeTimer);
-                        closeTimer = setTimeout(() => {
-                            const hasPointer = dropdown.matches(':hover');
-                            const hasFocus = dropdown.contains(document.activeElement);
-                            if (!hasPointer && !hasFocus) {
-                                close();
-                            }
-                        }, CLOSE_DELAY);
-                    };
-
-                    dropdown.addEventListener('pointerenter', open);
-                    dropdown.addEventListener('pointerleave', scheduleClose);
-
-                    dropdown.addEventListener('focusin', open);
-                    dropdown.addEventListener('focusout', () => {
-                        requestAnimationFrame(() => {
-                            if (!dropdown.contains(document.activeElement)) {
-                                scheduleClose();
-                            }
-                        });
-                    });
 
                     trigger?.addEventListener('click', (e) => {
                         e.preventDefault();
-                        dropdown.classList.contains('open') ? close() : open();
+                        toggle();
                     });
 
-                    menu?.addEventListener('pointerover', () => clearTimeout(closeTimer));
-                    menu?.addEventListener('pointermove', () => clearTimeout(closeTimer));
+                    trigger?.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            toggle();
+                        }
+                    });
+
+                    menu?.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            closeAllDropdowns();
+                            trigger?.focus();
+                        }
+                    });
                 };
 
-                document.addEventListener('DOMContentLoaded', initSupportDropdown);
-                document.addEventListener('livewire:navigated', initSupportDropdown);
+                const initDropdowns = () => {
+                    closeAllDropdowns();
+                    document.querySelectorAll('.bridge-dropdown').forEach(bindDropdown);
+                };
+
+                document.addEventListener('DOMContentLoaded', initDropdowns);
+                document.addEventListener('livewire:navigated', initDropdowns);
             })();
         </script>
     @endonce

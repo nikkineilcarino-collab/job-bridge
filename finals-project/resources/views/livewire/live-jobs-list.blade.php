@@ -8,18 +8,22 @@
             style="flex:1;min-width:200px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
         <input type="text" wire:model.live.debounce.400ms="location" placeholder="Location"
             style="width:170px;padding:0.65rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-        <select wire:model.live="type" class="livejobs-filter">
-            <option value="">Any type</option>
-            <option value="full_time">Full time</option>
-            <option value="part_time">Part time</option>
-            <option value="contract">Contract</option>
-        </select>
-        <select wire:model.live="mode" class="livejobs-filter">
-            <option value="">Any mode</option>
-            <option value="onsite">On-site</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
-        </select>
+        <span class="bridge-select-wrapper">
+            <select wire:model.live="type" class="bridge-select livejobs-filter">
+                <option value="">Any type</option>
+                <option value="full_time">Full time</option>
+                <option value="part_time">Part time</option>
+                <option value="contract">Contract</option>
+            </select>
+        </span>
+        <span class="bridge-select-wrapper">
+            <select wire:model.live="mode" class="bridge-select livejobs-filter">
+                <option value="">Any mode</option>
+                <option value="onsite">On-site</option>
+                <option value="remote">Remote</option>
+                <option value="hybrid">Hybrid</option>
+            </select>
+        </span>
     </div>
 
     @if ($statusMessage)
@@ -73,17 +77,7 @@
     @push('styles')
         <style>
             .livejobs-filter {
-                width: 150px;
-                padding: 0.65rem;
-                border-radius: 0.75rem;
-                border: 1px solid rgba(148, 163, 184, 0.45);
-                background: rgba(15, 23, 42, 0.9);
-                color: #fff;
-            }
-
-            .livejobs-filter option {
-                background: #0f172a;
-                color: #fff;
+                min-width: 150px;
             }
         </style>
     @endpush

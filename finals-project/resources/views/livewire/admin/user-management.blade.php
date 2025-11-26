@@ -6,12 +6,16 @@
         </div>
         <input type="text" wire:model.live="search" placeholder="Search by name or email"
             style="flex:1;min-width:220px;padding:0.6rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-        <select wire:model.live="roleFilter"
-            style="padding:0.6rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-            <option value="">All roles</option>
-            <option value="employee">Employees</option>
-            <option value="employer">Employers</option>
-        </select>
+        <div class="bridge-dropdown">
+            <button type="button" class="chip bridge-dropdown-trigger" style="background:rgba(255,255,255,0.08);">
+                {{ $roleFilter ? ucfirst($roleFilter).'s' : 'All roles' }}
+            </button>
+            <div class="bridge-dropdown-menu" style="min-width:180px;">
+                <button type="button" wire:click="setRoleFilter('')">All roles</button>
+                <button type="button" wire:click="setRoleFilter('employee')" @if($roleFilter==='employee') style="background:rgba(255,255,255,0.08);" @endif>Employees</button>
+                <button type="button" wire:click="setRoleFilter('employer')" @if($roleFilter==='employer') style="background:rgba(255,255,255,0.08);" @endif>Employers</button>
+            </div>
+        </div>
     </div>
 
     <div class="table-responsive">
@@ -30,14 +34,18 @@
                     <tr>
                         <td style="padding:0.6rem 0;">{{ $user->name }}</td>
                         <td>{{ $user->email }}</td>
-                        <td>{{ ucfirst($user->user_type ?? 'admin') }}</td>
-                        <td>{{ $user->preferences['account_status'] ?? 'active' }}</td>
+                        <td>{{ $user->role === 'admin' ? 'Admin' : ucfirst($user->user_type ?? 'Applicant') }}</td>
+                        <td>{{ $user->is_suspended ? 'Inactive' : 'Active' }}</td>
                         <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
                             <button class="chip" wire:click="viewUser({{ $user->id }})">View</button>
-                            <button class="chip" wire:click="activateUser({{ $user->id }})">Activate</button>
-                            <button class="chip" wire:click="deactivateUser({{ $user->id }})">Deactivate</button>
-                            <button class="chip" wire:click="changeRole({{ $user->id }}, 'admin')">Make Admin</button>
-                            <button class="chip" wire:click="resetPassword({{ $user->id }})">Reset Password</button>
+                            @if ($user->is_suspended)
+                                <button class="chip" wire:click="activateUser({{ $user->id }})">Activate</button>
+                            @else
+                                <button class="chip" wire:click="deactivateUser({{ $user->id }})">Deactivate</button>
+                            @endif
+                            <button class="chip" wire:click="toggleAdmin({{ $user->id }})">
+                                {{ $user->role === 'admin' ? 'Remove Admin' : 'Make Admin' }}
+                            </button>
                         </td>
                     </tr>
                 @empty
@@ -59,8 +67,8 @@
                     <button wire:click="closeModal" style="border:none;background:transparent;color:#fff;font-size:1.4rem;">×</button>
                 </div>
                 <p class="muted">{{ $selectedUser->email }}</p>
-                <p>Role: {{ ucfirst($selectedUser->user_type ?? 'admin') }}</p>
-                <p>Account status: {{ $selectedUser->preferences['account_status'] ?? 'active' }}</p>
+                <p>Role: {{ $selectedUser->role === 'admin' ? 'Admin' : ucfirst($selectedUser->user_type ?? 'Applicant') }}</p>
+                <p>Account status: {{ $selectedUser->is_suspended ? 'inactive' : 'active' }}</p>
                 <p>Joined: {{ optional($selectedUser->created_at)->toFormattedDateString() }}</p>
                 <p>Notes: {{ $selectedUser->preferences['notes'] ?? 'N/A' }}</p>
             </div>

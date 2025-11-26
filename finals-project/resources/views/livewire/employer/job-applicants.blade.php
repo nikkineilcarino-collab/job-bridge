@@ -2,14 +2,15 @@
     <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
         <h1 style="margin:0;">Applicants per job</h1>
         @if ($jobs->isNotEmpty())
-            <select wire:model="jobId"
-                style="padding:0.5rem 0.85rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.45);background:rgba(15,23,42,0.85);color:#fff;appearance:none;">
-                @foreach ($jobs as $job)
-                    <option value="{{ $job->id }}" style="background:#0f172a;color:#fff;">
-                        {{ $job->title }} ({{ $job->applications_count }})
-                    </option>
-                @endforeach
-            </select>
+            <span class="bridge-select-wrapper">
+                <select wire:model="jobId" class="bridge-select">
+                    @foreach ($jobs as $job)
+                        <option value="{{ $job->id }}">
+                            {{ $job->title }} ({{ $job->applications_count }})
+                        </option>
+                    @endforeach
+                </select>
+            </span>
         @endif
     </div>
 

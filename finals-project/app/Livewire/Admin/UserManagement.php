@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
-use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,17 +15,14 @@ class UserManagement extends Component
     public ?User $selectedUser = null;
     public bool $showModal = false;
 
-    protected $rules = [
-        'selectedUser.role' => 'required|string|in:admin,user',
-    ];
-
     public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
-    public function updatingRoleFilter(): void
+    public function setRoleFilter(?string $role = null): void
     {
+        $this->roleFilter = $role ?? '';
         $this->resetPage();
     }
 
@@ -44,6 +40,7 @@ class UserManagement extends Component
     public function activateUser(int $userId): void
     {
         $user = User::findOrFail($userId);
+        $user->is_suspended = false;
         $prefs = $user->preferences ?? [];
         $prefs['account_status'] = 'active';
         $user->preferences = $prefs;
@@ -55,6 +52,7 @@ class UserManagement extends Component
     public function deactivateUser(int $userId): void
     {
         $user = User::findOrFail($userId);
+        $user->is_suspended = true;
         $prefs = $user->preferences ?? [];
         $prefs['account_status'] = 'inactive';
         $user->preferences = $prefs;
@@ -63,18 +61,36 @@ class UserManagement extends Component
         session()->flash('status', 'User deactivated.');
     }
 
-    public function changeRole(int $userId, string $role): void
+    public function toggleAdmin(int $userId): void
     {
         $user = User::findOrFail($userId);
-        $user->role = $role;
+        $prefs = $user->preferences ?? [];
+
+        if ($user->role === 'admin') {
+            if (auth()->id() === $user->id) {
+                session()->flash('status', 'You cannot remove admin access from your own account.');
+
+                return;
+            }
+
+            $previousRole = $prefs['previous_role'] ?? ($user->user_type === User::TYPE_EMPLOYER ? 'employer' : 'applicant');
+            unset($prefs['previous_role']);
+
+            $user->role = $previousRole;
+            $user->preferences = $prefs;
+            $user->save();
+
+            session()->flash('status', 'Admin role removed.');
+
+            return;
+        }
+
+        $prefs['previous_role'] = $user->role;
+        $user->role = 'admin';
+        $user->preferences = $prefs;
         $user->save();
 
-        session()->flash('status', 'Role updated.');
-    }
-
-    public function resetPassword(int $userId): void
-    {
-        $this->dispatch('notify', message: 'Password reset link sent to user ID '.$userId);
+        session()->flash('status', 'User promoted to admin.');
     }
 
     public function render()

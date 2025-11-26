@@ -57,6 +57,12 @@ class FortifyServiceProvider extends ServiceProvider
             $user = User::whereRaw('lower(email) = ?', [$email])->first();
 
             if ($user && Hash::check($request->string('password'), $user->password)) {
+                if ($user->is_suspended) {
+                    session()->flash('status', 'Your account has been deactivated by the administrator.');
+
+                    return null;
+                }
+
                 return $user;
             }
 

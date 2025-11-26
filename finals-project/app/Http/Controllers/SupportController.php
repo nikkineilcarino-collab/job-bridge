@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\SupportMessage;
 use App\Notifications\SupportMessageNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,15 @@ class SupportController extends Controller
             'subject' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:2000'],
             'type' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        SupportMessage::create([
+            'user_id' => auth()->id(),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'subject' => $data['subject'],
+            'message' => $data['message'],
+            'status' => 'open',
         ]);
 
         $admins = User::where('role', 'admin')->get();

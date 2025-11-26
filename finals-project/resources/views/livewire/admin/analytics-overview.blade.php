@@ -4,13 +4,14 @@
             <h1>Analytics overview</h1>
             <p class="muted">Visualize growth across users, jobs, and applications.</p>
         </div>
-        <select wire:model.live="range"
-            style="padding:0.6rem;border-radius:0.75rem;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#fff;">
-            <option value="today">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="custom">Last 30 days</option>
-        </select>
+        <span class="bridge-select-wrapper">
+            <select wire:model.live="range" class="bridge-select">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="custom">Last 30 days</option>
+            </select>
+        </span>
     </div>
 
     <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
