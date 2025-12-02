@@ -3,20 +3,69 @@
 @section('title', 'My JobBridge Workspace')
 
 @section('content')
-    <div class="section" style="display:grid;grid-template-columns:240px 1fr;gap:2rem;">
-        <aside class="glass" style="height:fit-content;">
-            <h3>Employee Menu</h3>
-            <ul style="list-style:none;padding-left:0;">
-                <li><a href="#">Dashboard overview</a></li>
-                <li><a href="#">Browse jobs</a></li>
-                <li><a href="#">My applications</a></li>
-                <li><a href="#">Saved jobs</a></li>
-                <li><a href="#">Messages / Inbox</a></li>
-                <li><a href="#">Contracts & engagements</a></li>
-                <li><a href="#">Earnings & payouts</a></li>
-                <li><a href="#">Profile & resume</a></li>
-                <li><a href="#">Account settings</a></li>
-            </ul>
+    <div class="section" style="display:grid;grid-template-columns:260px 1fr;gap:2rem;">
+        <aside>
+            <div class="sidebar-menu">
+                <p class="menu-title">Employee Menu</p>
+
+                <ul class="menu-list">
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.dashboard', 'dashboard') ? 'active' : '' }}"
+                            href="{{ route('employee.dashboard') }}">
+                            Dashboard overview
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.jobs') ? 'active' : '' }}"
+                            href="{{ route('employee.jobs') }}">
+                            Browse jobs
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.applications') ? 'active' : '' }}"
+                            href="{{ route('employee.applications') }}">
+                            My applications
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.saved-jobs') ? 'active' : '' }}"
+                            href="{{ route('employee.saved-jobs') }}">
+                            Saved jobs
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.messages.index', 'employee.messages.show') ? 'active' : '' }}"
+                            href="{{ route('employee.messages.index') }}">
+                            Messages / Inbox
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.contracts') ? 'active' : '' }}"
+                            href="{{ route('employee.contracts') }}">
+                            Contracts & engagements
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.profile') ? 'active' : '' }}"
+                            href="{{ route('employee.profile') }}">
+                            Profile & resume
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="menu-link {{ request()->routeIs('employee.settings') ? 'active' : '' }}"
+                            href="{{ route('employee.settings') }}">
+                            Account settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </aside>
         <section class="glass" style="display:flex;flex-direction:column;gap:2rem;">
             <div>

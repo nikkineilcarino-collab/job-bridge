@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Contract;
+use App\Models\Applicant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -74,6 +75,12 @@ class Job extends Model
     {
         return $this->belongsToMany(Applicant::class, 'applications')
             ->withPivot(['status', 'apply_date'])
+            ->withTimestamps();
+    }
+
+    public function savedByApplicants(): BelongsToMany
+    {
+        return $this->belongsToMany(Applicant::class, 'saved_jobs', 'job_id', 'applicant_id')
             ->withTimestamps();
     }
 

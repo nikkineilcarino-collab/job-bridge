@@ -6,10 +6,13 @@ use App\Http\Controllers\Auth\AccountTypeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\EmployerController;
+use App\Http\Controllers\EmployerJobController;
 use App\Http\Controllers\EmployerPageController;
 use App\Http\Controllers\EmployeePageController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\SavedJobController;
 use App\Http\Controllers\SettingsPageController;
 use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::view('/features', 'pages.features')->name('features');
-Route::view('/live-jobs', 'live-jobs')->name('jobs.live');
+Route::get('/live-jobs', [JobController::class, 'publicIndex'])->name('jobs.live');
 Route::view('/skill-graph', 'pages.skill-graph')->name('skills.graph');
 Route::prefix('support')->name('support.')->group(function () {
     Route::get('/qa', [SupportController::class, 'qa'])->name('qa');
@@ -40,12 +43,20 @@ Route::middleware(['auth', 'verified', 'account.type:employee'])->group(function
         ->group(function () {
             Route::get('/dashboard', [EmployeePageController::class, 'dashboard'])->name('dashboard');
             Route::get('/jobs', [JobController::class, 'index'])->name('jobs');
+            Route::get('/jobs/{job}', [JobController::class, 'show'])->name('jobs.show');
             Route::get('/applications', [ApplicationController::class, 'index'])->name('applications');
             Route::get('/saved-jobs', [EmployeePageController::class, 'savedJobs'])->name('saved-jobs');
-            Route::get('/messages', [EmployeePageController::class, 'messages'])->name('messages');
+            Route::post('/saved-jobs/{job}', [SavedJobController::class, 'store'])->name('saved-jobs.store');
+            Route::delete('/saved-jobs/{job}', [SavedJobController::class, 'destroy'])->name('saved-jobs.destroy');
+            Route::get('/messages', [MessageController::class, 'indexEmployee'])->name('messages.index');
+            Route::get('/messages/{application}', [MessageController::class, 'showEmployee'])->name('messages.show');
+            Route::post('/messages/{application}', [MessageController::class, 'storeEmployee'])->name('messages.store');
             Route::get('/contracts', [EmployeePageController::class, 'contracts'])->name('contracts');
             Route::get('/profile', [EmployeePageController::class, 'profile'])->name('profile');
+            Route::post('/profile', [EmployeePageController::class, 'updateProfile'])->name('profile.update');
             Route::get('/settings', [EmployeePageController::class, 'settings'])->name('settings');
+            Route::post('/settings', [EmployeePageController::class, 'updateSettings'])->name('settings.update');
+            Route::get('/earnings', [EmployeePageController::class, 'earnings'])->name('earnings');
         });
 });
 
@@ -55,12 +66,21 @@ Route::middleware(['auth', 'verified', 'account.type:employer'])
     ->group(function () {
         Route::get('/dashboard', [EmployerPageController::class, 'dashboard'])->name('dashboard');
         Route::get('/post-job', [EmployerPageController::class, 'postJob'])->name('post-job');
+        Route::post('/post-job', [EmployerJobController::class, 'store'])->name('jobs.store');
         Route::get('/manage-jobs', [EmployerPageController::class, 'manageJobs'])->name('manage-jobs');
+        Route::get('/manage-jobs/{job}/edit', [EmployerJobController::class, 'edit'])->name('edit-job');
+        Route::post('/manage-jobs/{job}/close', [EmployerJobController::class, 'close'])->name('jobs.close');
+        Route::put('/manage-jobs/{job}', [EmployerJobController::class, 'update'])->name('jobs.update');
+        Route::delete('/manage-jobs/{job}', [EmployerJobController::class, 'destroy'])->name('jobs.destroy');
         Route::get('/job-applicants', [EmployerPageController::class, 'jobApplicants'])->name('job-applicants');
         Route::get('/shortlist', [EmployerPageController::class, 'shortlist'])->name('shortlist');
-        Route::get('/messages', [EmployerPageController::class, 'messages'])->name('messages');
+        Route::get('/messages', [MessageController::class, 'indexEmployer'])->name('messages');
+        Route::get('/messages/{application}', [MessageController::class, 'showEmployer'])->name('messages.show');
+        Route::post('/messages/{application}', [MessageController::class, 'storeEmployer'])->name('messages.store');
         Route::get('/contracts', [EmployerPageController::class, 'contracts'])->name('contracts');
         Route::get('/profile', [EmployerPageController::class, 'profile'])->name('profile');
+        Route::post('/profile', [EmployerPageController::class, 'updateProfile'])->name('profile.update');
+        Route::get('/settings', [EmployerPageController::class, 'settings'])->name('settings');
     });
 
 Route::middleware(['auth', 'verified', 'role:admin'])

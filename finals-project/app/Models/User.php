@@ -7,6 +7,7 @@ use App\Models\Dispute;
 use App\Models\EmployeeProfile;
 use App\Models\Employer;
 use App\Models\EmployerProfile;
+use App\Models\Message;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -36,6 +37,7 @@ class User extends Authenticatable
         'avatar',
         'bio',
         'preferences',
+        'links',
     ];
 
     /**
@@ -155,5 +157,10 @@ class User extends Authenticatable
         return $this->applicantProfile()->firstOrCreate([
             'user_id' => $this->id,
         ]);
+    }
+
+    public function sentMessages()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
     }
 }

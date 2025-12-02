@@ -6,19 +6,21 @@ use App\Models\Applicant;
 use App\Models\Application;
 use App\Models\Job;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ApplicationController extends Controller
 {
     public function index(Request $request)
     {
+        $applicant = Applicant::where('user_id', Auth::id())->first();
+
         $applications = Application::with(['applicant.user', 'job.employer.user'])
+            ->when($applicant, fn ($q) => $q->where('applicant_id', $applicant->id))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
-            ->when($request->filled('job_id'), fn ($q) => $q->where('job_id', $request->job_id))
-            ->when($request->filled('applicant_id'), fn ($q) => $q->where('applicant_id', $request->applicant_id))
             ->orderByDesc('created_at')
             ->paginate($request->integer('per_page', 15));
 
-        return response()->json($applications);
+        return view('employee.applications', compact('applications', 'applicant'));
     }
 
     public function store(Request $request)
@@ -49,7 +51,11 @@ class ApplicationController extends Controller
             'skill_snapshot' => $applicant->skills->pluck('name')->all(),
         ]);
 
-        return $this->respond($request, $application->load('applicant.user', 'job'), 'Application submitted.', 201);
+        if ($request->expectsJson()) {
+            return $this->respond($request, $application->load('applicant.user', 'job'), 'Application submitted.', 201);
+        }
+
+        return redirect()->back()->with('success', 'Application submitted successfully.');
     }
 
     public function show(Application $application)

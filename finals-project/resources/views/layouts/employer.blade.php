@@ -9,31 +9,29 @@
         ['label' => 'Manage job listings', 'routes' => ['employer.manage-jobs']],
         ['label' => 'View applicants per job', 'routes' => ['employer.job-applicants', 'employer.job-applicants.*']],
         ['label' => 'Shortlist candidates', 'routes' => ['employer.shortlist']],
-        ['label' => 'Messages / Inbox', 'routes' => ['employer.messages']],
+        ['label' => 'Messages / Inbox', 'routes' => ['employer.messages', 'employer.messages.show']],
         ['label' => 'Contracts & talent', 'routes' => ['employer.contracts']],
-        ['label' => 'Company profile & settings', 'routes' => ['employer.profile']],
+        ['label' => 'Company profile & settings', 'routes' => ['employer.profile', 'employer.settings']],
     ];
 @endphp
 
 @section('content')
-    <div class="section" style="display:grid;grid-template-columns:240px 1fr;gap:2rem;align-items:flex-start;">
-        <aside class="glass" style="height:fit-content;">
-            <h3>Employer Menu</h3>
-            <ul style="list-style:none;padding-left:0;display:flex;flex-direction:column;gap:0.5rem;">
-                @foreach ($employerMenu as $item)
-                    @php($routes = $item['routes'])
-                    @php($active = request()->routeIs(...$routes))
-                    <li>
-                        <a wire:navigate href="{{ route($routes[0]) }}"
-                            style="display:block;padding:0.6rem 0.85rem;border-radius:0.65rem;font-weight:500;
-                            color:{{ $active ? '#fff' : '#cbd5f5' }};
-                            background:{{ $active ? 'linear-gradient(90deg, #ff8f24, #3a86ff)' : 'transparent' }};
-                            border:1px solid {{ $active ? 'rgba(255,255,255,0.25)' : 'rgba(148,163,184,0.2)' }};">
-                            {{ $item['label'] }}
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+    <div class="section" style="display:grid;grid-template-columns:260px 1fr;gap:2rem;align-items:flex-start;">
+        <aside>
+            <div class="sidebar-menu">
+                <p class="menu-title">Employer Menu</p>
+                <ul class="menu-list">
+                    @foreach ($employerMenu as $item)
+                        @php($routes = $item['routes'])
+                        @php($active = request()->routeIs(...$routes))
+                        <li>
+                            <a wire:navigate href="{{ route($routes[0]) }}" class="menu-link {{ $active ? 'active' : '' }}">
+                                {{ $item['label'] }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </aside>
         <section class="glass" style="min-height:60vh;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem;">
             {{ $slot }}

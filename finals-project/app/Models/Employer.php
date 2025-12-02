@@ -23,6 +23,9 @@ class Employer extends Model
         'contact_number',
         'website',
         'description',
+        'company_size',
+        'logo_path',
+        'hr_contact',
     ];
 
     public function user(): BelongsTo

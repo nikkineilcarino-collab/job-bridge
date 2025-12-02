@@ -311,6 +311,61 @@
             background: #cbd5f5;
         }
 
+        /* Sidebar menus */
+        .sidebar-menu {
+            background: rgba(20, 24, 38, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 24px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 260px;
+            backdrop-filter: blur(8px);
+        }
+
+        .menu-title {
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            opacity: 0.9;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .menu-list li {
+            margin: 0;
+        }
+
+        .menu-link {
+            display: block;
+            padding: 10px 14px;
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+        }
+
+        .menu-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, var(--bridge-orange), var(--bridge-blue));
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
         @media (max-width: 768px) {
             .nav-shell {
                 flex-direction: column;

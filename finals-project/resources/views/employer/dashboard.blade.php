@@ -4,19 +4,20 @@
 
 @section('content')
     <div class="section" style="display:grid;grid-template-columns:240px 1fr;gap:2rem;">
-        <aside class="glass" style="height:fit-content;">
-            <h3>Employer Menu</h3>
-            <ul style="list-style:none;padding-left:0;">
-                <li><a href="#">Dashboard overview</a></li>
-                <li><a href="#">Post a job</a></li>
-                <li><a href="#">Manage job listings</a></li>
-                <li><a href="#">View applicants per job</a></li>
-                <li><a href="#">Shortlist candidates</a></li>
-                <li><a href="#">Messages / Inbox</a></li>
-                <li><a href="#">Contracts & talent</a></li>
-                
-                <li><a href="#">Company profile & settings</a></li>
-            </ul>
+        <aside>
+            <div class="sidebar-menu">
+                <p class="menu-title">Employer Menu</p>
+                <ul class="menu-list">
+                    <li><a class="menu-link {{ request()->routeIs('employer.dashboard') ? 'active' : '' }}" href="{{ route('employer.dashboard') }}">Dashboard overview</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.post-job') ? 'active' : '' }}" href="{{ route('employer.post-job') }}">Post a job</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.manage-jobs') ? 'active' : '' }}" href="{{ route('employer.manage-jobs') }}">Manage job listings</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.job-applicants', 'employer.job-applicants.*') ? 'active' : '' }}" href="{{ route('employer.job-applicants') }}">View applicants per job</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.shortlist') ? 'active' : '' }}" href="{{ route('employer.shortlist') }}">Shortlist candidates</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.messages', 'employer.messages.show') ? 'active' : '' }}" href="{{ route('employer.messages') }}">Messages / Inbox</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.contracts') ? 'active' : '' }}" href="{{ route('employer.contracts') }}">Contracts & talent</a></li>
+                    <li><a class="menu-link {{ request()->routeIs('employer.profile') || request()->routeIs('employer.settings') ? 'active' : '' }}" href="{{ route('employer.profile') }}">Company profile & settings</a></li>
+                </ul>
+            </div>
         </aside>
         <section class="glass" style="display:flex;flex-direction:column;gap:2rem;">
             <div>

@@ -10,24 +10,15 @@ class Message extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'conversation_id',
-        'user_id',
-        'body',
-        'read_at',
-    ];
+    protected $fillable = ['application_id', 'sender_id', 'body', 'read_at'];
 
-    protected $casts = [
-        'read_at' => 'datetime',
-    ];
-
-    public function conversation(): BelongsTo
+    public function application(): BelongsTo
     {
-        return $this->belongsTo(Conversation::class);
+        return $this->belongsTo(Application::class);
     }
 
-    public function user(): BelongsTo
+    public function sender(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'sender_id');
     }
 }

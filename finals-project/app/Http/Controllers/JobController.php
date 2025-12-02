@@ -25,7 +25,7 @@ class JobController extends Controller
             ->latest()
             ->paginate($request->integer('per_page', 10));
 
-        return response()->json($jobs);
+        return view('employee.jobs', compact('jobs', 'filters'));
     }
 
     public function store(Request $request)
@@ -58,7 +58,9 @@ class JobController extends Controller
 
     public function show(Job $job)
     {
-        return response()->json($job->load(['employer.user', 'skills', 'applications.applicant.user']));
+        $job->load(['employer.user', 'skills']);
+
+        return view('employee.jobs-show', compact('job'));
     }
 
     public function update(Request $request, Job $job)
@@ -175,5 +177,15 @@ class JobController extends Controller
             'hires' => Application::where('status', 'hired')->count(),
             'top_locations' => $topLocations,
         ]);
+    }
+
+    public function publicIndex()
+    {
+        $jobs = Job::with('employer')
+            ->where('status', 'open')
+            ->orderByDesc('posted_date')
+            ->paginate(10);
+
+        return view('live-jobs', compact('jobs'));
     }
 }
