@@ -103,7 +103,7 @@ class LiveJobsList extends Component
             ->when($this->type, fn ($q) => $q->where('employment_type', $this->type))
             ->when($this->mode, fn ($q) => $q->where('work_setup', $this->mode))
             ->latest()
-            ->paginate(9);
+            ->paginate(10);
 
         return view('livewire.live-jobs-list', [
             'jobs' => $jobs,

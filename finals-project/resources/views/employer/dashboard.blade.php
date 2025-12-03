@@ -26,14 +26,19 @@
             </div>
 
             <div class="section" style="margin:0;padding:0;">
-                <h2>Quick actions</h2>
-                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-                    @foreach (['Post a job', 'Review applicants', 'Manage job listings', 'Invite team member', 'Share employer profile'] as $action)
-                        <article class="glass" style="padding:1.25rem;">
-                            <h3 style="margin:0 0 0.5rem 0;">{{ $action }}</h3>
-                            <p class="muted" style="font-size:0.9rem;">Placeholder CTA for {{ strtolower($action) }}.</p>
-                        </article>
-                    @endforeach
+                <h2>Company snapshot</h2>
+                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+                    <article class="glass" style="padding:1.25rem;">
+                        <h3 style="margin:0 0 0.5rem 0;">{{ $employer->company_name ?? 'Add your company name' }}</h3>
+                        <p class="muted" style="margin:0 0 0.35rem 0;">{{ $employer->industry ?? 'Set your industry' }}</p>
+                        <p class="muted" style="margin:0;">{{ $employer->company_size ?? 'Add company size' }}</p>
+                        @if ($employer->website)
+                            <p style="margin:0.5rem 0 0;"><a href="{{ $employer->website }}" target="_blank" rel="noopener" class="chip">Visit website</a></p>
+                        @endif
+                        <p style="margin-top:0.75rem;">
+                            <a class="chip" href="{{ route('employer.profile') }}">Edit company profile</a>
+                        </p>
+                    </article>
                 </div>
             </div>
 
@@ -41,10 +46,9 @@
                 <h2>Job insights overview</h2>
                 <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
                     @foreach ([
-                        ['label' => 'Active job posts', 'value' => 8],
-                        ['label' => 'Total applicants', 'value' => 124],
-                        ['label' => 'Jobs needing attention', 'value' => 3],
-                        ['label' => 'Shortlisted candidates', 'value' => 17],
+                        ['label' => 'Active job posts', 'value' => $stats['open_jobs']],
+                        ['label' => 'Total applicants', 'value' => $stats['applications']],
+                        ['label' => 'Shortlisted candidates', 'value' => $stats['shortlisted']],
                     ] as $card)
                         <article class="glass" style="padding:1.25rem;">
                             <p class="muted" style="text-transform:uppercase;font-size:0.75rem;">{{ $card['label'] }}</p>
@@ -60,45 +64,28 @@
                     <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
                         <thead>
                             <tr style="text-align:left;color:#94a3b8;">
-                                <th style="padding-bottom:0.5rem;">Name</th>
-                                <th>Position applied for</th>
+                                <th style="padding-bottom:0.5rem;">Job</th>
+                                <th>Applicants</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ([
-                                ['name' => 'Ava Santiago', 'role' => 'Product Designer', 'status' => 'Reviewing'],
-                                ['name' => 'Miguel Flores', 'role' => 'Laravel Developer', 'status' => 'Interview set'],
-                                ['name' => 'Isabella Cruz', 'role' => 'Customer Success Lead', 'status' => 'Shortlisted'],
-                            ] as $applicant)
+                            @forelse ($jobs as $job)
                                 <tr>
-                                    <td style="padding:0.5rem 0;">{{ $applicant['name'] }}</td>
-                                    <td>{{ $applicant['role'] }}</td>
-                                    <td><span class="chip">{{ $applicant['status'] }}</span></td>
+                                    <td style="padding:0.5rem 0;">{{ $job->title }}</td>
+                                    <td>{{ $job->applications_count ?? $job->applications()->count() }}</td>
+                                    <td><span class="chip">{{ ucfirst($job->status) }}</span></td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="muted" style="padding:0.75rem 0;">No jobs yet. Post a role to see applicants here.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="section" style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:0;padding:0;">
-                <article class="glass" style="padding:1.25rem;">
-                    <h2>Company completion</h2>
-                    <p class="muted">Complete your company profile to boost candidate trust.</p>
-                    <div style="margin:1rem 0;">
-                        <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;">
-                            <div style="width:72%;height:100%;background:linear-gradient(90deg,#3a86ff,#8257e5);border-radius:999px;"></div>
-                        </div>
-                        <p style="margin:0.5rem 0 0;font-weight:600;">72% complete</p>
-                    </div>
-                    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.5rem;font-size:0.95rem;">
-                        <li>✔ Brand story</li>
-                        <li>◻ Upload hiring guidelines</li>
-                        <li>◻ Add culture photos</li>
-                    </ul>
-                </article>
-            </div>
         </section>
     </div>
 @endsection

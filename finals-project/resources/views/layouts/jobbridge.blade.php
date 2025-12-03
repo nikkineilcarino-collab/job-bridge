@@ -90,12 +90,15 @@
         .brand-icon {
             width: 42px;
             height: 42px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--bridge-purple), var(--bridge-blue));
             display: grid;
             place-items: center;
-            font-weight: 700;
-            font-size: 1rem;
+        }
+
+        .brand-icon img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+            display: block;
         }
 
         main {
@@ -382,9 +385,11 @@
 <body>
     <header>
         <div class="nav-shell">
-            <a href="{{ route('home') }}" class="brand">
-                <span class="brand-icon">JB</span>
-                <span>JobBridge</span>
+            <a href="{{ url('/') }}" class="brand" style="display:flex;align-items:center;gap:0.75rem;line-height:1;">
+                <span class="brand-icon">
+                    <img src="{{ asset('images/jobbridge-logo.png') }}" alt="JobBridge logo" class="brand-logo" style="height:42px;width:auto;object-fit:contain;display:block;">
+                </span>
+                <span style="font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;color:#f8fafc;">JobBridge</span>
             </a>
             <nav class="nav-links">
                 <a href="{{ route('features') }}">Features</a>
@@ -398,38 +403,32 @@
                         <a href="{{ route('support.help') }}">Help Center</a>
                     </div>
                 </div>
-                @auth
-                    @php
-                        $user = auth()->user();
-                        $dashboardRoute = null;
-                        $dashboardLabel = null;
-
-                        if ($user->hasRole('admin')) {
-                            $dashboardRoute = route('admin.dashboard');
-                            $dashboardLabel = 'Admin';
-                        } elseif ($user->isEmployer()) {
-                            $dashboardRoute = route('employer.dashboard');
-                            $dashboardLabel = 'Employer';
-                        } elseif ($user->isEmployee()) {
-                            $dashboardRoute = route('dashboard');
-                            $dashboardLabel = 'Employee';
-                        }
-                    @endphp
-
-                    @if ($dashboardRoute)
-                        <a href="{{ $dashboardRoute }}">{{ $dashboardLabel }}</a>
-                    @endif
-                @endauth
             </nav>
             <div class="nav-links">
                 @auth
-                    <span class="chip">Hi, {{ Str::limit(auth()->user()->name, 14) }}</span>
-                    @if (auth()->user()->needsRoleSelection())
+                    @php
+                        $user = auth()->user();
+                        $workspaceRoute = null;
+                        $workspaceLabel = null;
+
+                        if ($user->hasRole('admin')) {
+                            $workspaceRoute = route('admin.dashboard');
+                            $workspaceLabel = 'Admin workspace';
+                        } elseif ($user->isEmployer()) {
+                            $workspaceRoute = route('employer.dashboard');
+                            $workspaceLabel = 'Employer workspace';
+                        } elseif ($user->isEmployee()) {
+                            $workspaceRoute = route('dashboard');
+                            $workspaceLabel = 'Employee workspace';
+                        }
+                    @endphp
+
+                    @if ($user->needsRoleSelection())
                         <a class="chip" href="{{ route('account.select') }}">Choose account</a>
-                    @elseif(auth()->user()->isEmployer())
-                        <a class="chip" href="{{ route('employer.dashboard') }}">Dashboard</a>
-                    @elseif(auth()->user()->isEmployee())
-                        <a class="chip" href="{{ route('dashboard') }}">Dashboard</a>
+                    @elseif ($workspaceRoute)
+                        <a class="chip" href="{{ $workspaceRoute }}" style="background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;">
+                            {{ Str::limit($user->name, 12) }} — {{ $workspaceLabel }}
+                        </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                         @csrf

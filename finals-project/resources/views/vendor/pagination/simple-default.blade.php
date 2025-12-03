@@ -1,0 +1,31 @@
+@if ($paginator->hasPages())
+    <nav role="navigation" aria-label="Pagination" style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+        {{-- First Page Link --}}
+        @if ($paginator->onFirstPage())
+            <span style="opacity:0.45;cursor:not-allowed;">First</span>
+        @else
+            <a href="{{ $paginator->url(1) }}" rel="first" style="padding:0.3rem 0.65rem;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);text-decoration:none;color:inherit;">First</a>
+        @endif
+
+        {{-- Previous Page Link --}}
+        @if ($paginator->onFirstPage())
+            <span style="opacity:0.45;cursor:not-allowed;">Previous</span>
+        @else
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" style="padding:0.3rem 0.65rem;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);text-decoration:none;color:inherit;">Previous</a>
+        @endif
+
+        {{-- Next Page Link --}}
+        @if ($paginator->hasMorePages())
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next" style="padding:0.3rem 0.65rem;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);text-decoration:none;color:inherit;">Next</a>
+        @else
+            <span style="opacity:0.45;cursor:not-allowed;">Next</span>
+        @endif
+
+        {{-- Last Page Link --}}
+        @if ($paginator->hasMorePages())
+            <a href="{{ $paginator->url($paginator->lastPage()) }}" rel="last" style="padding:0.3rem 0.65rem;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);text-decoration:none;color:inherit;">Last</a>
+        @else
+            <span style="opacity:0.45;cursor:not-allowed;">Last</span>
+        @endif
+    </nav>
+@endif

@@ -179,13 +179,78 @@ class JobController extends Controller
         ]);
     }
 
-    public function publicIndex()
+    /**
+     * Admin view of a single job posting for review/takedown.
+     */
+    public function adminShow(Job $job)
     {
+        $job->load(['employer.user', 'skills']);
+
+        return view('admin.job-review', compact('job'));
+    }
+
+    /**
+     * Admin takedown/removal of a job posting.
+     */
+    public function adminRemove(Job $job)
+    {
+        $job->delete();
+
+        return redirect()->route('admin.jobs')->with('status', 'Job removed.');
+    }
+
+    /**
+     * Admin list of soft-deleted jobs for review/restore.
+     */
+    public function adminTrashed()
+    {
+        $jobs = Job::onlyTrashed()->with('employer')->orderByDesc('deleted_at')->paginate(20);
+
+        return view('admin.jobs-trashed', compact('jobs'));
+    }
+
+    /**
+     * Admin restore a soft-deleted job.
+     */
+    public function adminRestore(int $jobId)
+    {
+        $job = Job::onlyTrashed()->findOrFail($jobId);
+        $job->restore();
+
+        return redirect()->route('admin.jobs.trashed')->with('status', 'Job restored.');
+    }
+
+    public function publicIndex(Request $request)
+    {
+        $filters = $request->only(['keyword', 'location', 'employment_type', 'work_setup']);
+
         $jobs = Job::with('employer')
             ->where('status', 'open')
+            ->when($filters['keyword'] ?? null, function ($query, $keyword) {
+                $query->where(function ($inner) use ($keyword) {
+                    $inner->where('title', 'like', "%{$keyword}%")
+                        ->orWhere('description', 'like', "%{$keyword}%")
+                        ->orWhere('requirements', 'like', "%{$keyword}%");
+                });
+            })
+            ->when($filters['location'] ?? null, fn ($q, $location) => $q->where('location', 'like', "%{$location}%"))
+            ->when($filters['employment_type'] ?? null, fn ($q, $type) => $q->where('employment_type', $type))
+            ->when($filters['work_setup'] ?? null, fn ($q, $mode) => $q->where('work_setup', $mode))
             ->orderByDesc('posted_date')
-            ->paginate(10);
+            ->paginate(10)
+            ->appends($filters);
 
-        return view('live-jobs', compact('jobs'));
+        $savedJobIds = [];
+
+        if (auth()->check() && ! auth()->user()->isEmployer()) {
+            $applicant = auth()->user()->applicant ?? auth()->user()->applicantProfile ?? auth()->user()->ensureApplicantProfile();
+            $savedJobIds = $applicant->savedJobs()->pluck('job_id')->all();
+        }
+
+        return view('live-jobs', [
+            'jobs' => $jobs,
+            'filters' => $filters,
+            'savedJobIds' => $savedJobIds,
+        ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Job;
+use App\Models\Contract;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -11,19 +12,36 @@ class EmployeePageController extends Controller
 {
     public function dashboard(): View
     {
+        $user = auth()->user();
+        $applicant = $user?->applicant ?? $user?->applicantProfile ?? $user?->ensureApplicantProfile();
+
         $suggestedJobs = Job::with('employer.user')
             ->where('status', 'open')
             ->latest()
             ->take(6)
             ->get();
 
-        $applicationStats = [
-            'submitted' => 0,
-            'interviews' => 0,
-            'offers' => 0,
+        $stats = [
+            'applied' => $applicant ? $applicant->applications()->count() : 0,
+            'pending' => $applicant ? $applicant->applications()->where('status', 'pending')->count() : 0,
+            'shortlisted' => $applicant ? $applicant->applications()->whereIn('status', ['shortlisted', 'hired'])->count() : 0,
+            'hired' => $applicant ? $applicant->applications()->where('status', 'hired')->count() : 0,
+            'saved' => $applicant ? $applicant->savedJobs()->count() : 0,
         ];
 
-        return view('employee.dashboard', compact('suggestedJobs', 'applicationStats'));
+        $recentApplications = $applicant
+            ? $applicant->applications()
+                ->with(['job.employer'])
+                ->latest()
+                ->take(5)
+                ->get()
+            : collect();
+
+        $recentSaved = $applicant
+            ? $applicant->savedJobs()->with('employer')->latest('saved_jobs.created_at')->take(3)->get()
+            : collect();
+
+        return view('employee.dashboard', compact('suggestedJobs', 'stats', 'recentApplications', 'recentSaved', 'applicant'));
     }
 
     public function savedJobs(): View
@@ -32,7 +50,10 @@ class EmployeePageController extends Controller
         $applicant = $user?->applicant ?? $user?->applicantProfile;
 
         $savedJobs = $applicant
-            ? $applicant->savedJobs()->with('employer')->get()
+            ? $applicant->savedJobs()
+                ->with('employer')
+                ->with(['applications' => fn ($q) => $q->where('applicant_id', $applicant->id)])
+                ->get()
             : collect();
 
         return view('employee.saved-jobs', compact('savedJobs', 'applicant'));
@@ -50,10 +71,15 @@ class EmployeePageController extends Controller
 
     public function contracts(): View
     {
-        $contracts = [
-            ['title' => 'Frontend Contract', 'status' => 'active'],
-            ['title' => 'Support Role', 'status' => 'completed'],
-        ];
+        $user = auth()->user();
+        $applicant = $user?->applicant ?? $user?->applicantProfile;
+
+        $contracts = $applicant
+            ? Contract::with(['job.employer.user'])
+                ->where('applicant_id', $applicant->id)
+                ->latest()
+                ->get()
+            : collect();
 
         return view('employee.contracts', compact('contracts'));
     }

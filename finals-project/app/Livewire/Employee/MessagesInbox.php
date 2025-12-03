@@ -14,9 +14,15 @@ class MessagesInbox extends Component
     public string $activeConversationCompany = '';
     public ?string $activeConversationRole = null;
     public string $messageBody = '';
+    public ?int $conversation = null;
 
-    public function mount(): void
+    protected $queryString = [
+        'conversation' => ['except' => null],
+    ];
+
+    public function mount(?int $conversation = null): void
     {
+        $this->conversation = $conversation;
         $this->refreshConversationList();
     }
 
@@ -69,7 +75,7 @@ class MessagesInbox extends Component
         $applicantId = auth()->user()->ensureApplicantProfile()->id;
 
         $conversations = Conversation::where('applicant_id', $applicantId)
-            ->with(['job.employer.user'])
+            ->with(['job.employer.user', 'employer.user'])
             ->with(['messages' => fn ($q) => $q->latest()->limit(1)->with('user')])
             ->orderByDesc('last_message_at')
             ->get();
@@ -79,8 +85,10 @@ class MessagesInbox extends Component
 
             return [
                 'id' => $conversation->id,
-                'company' => $conversation->job?->employer?->company_name ?? $conversation->job?->title ?? 'Employer',
-                'role' => $conversation->job?->title ?? 'Role',
+                'company' => $conversation->job?->employer?->company_name
+                    ?? $conversation->employer?->company_name
+                    ?? 'Employer',
+                'role' => $conversation->job?->title ?? 'Direct outreach',
                 'snippet' => $lastMessage?->body ?? 'Start the conversation',
                 'timestamp' => optional($conversation->last_message_at)->diffForHumans() ?? '',
             ];
@@ -94,7 +102,10 @@ class MessagesInbox extends Component
             $this->activeConversationCompany = '';
             $this->activeConversationRole = null;
         } elseif ($autoLoadMessages) {
-            if ($this->activeConversationId) {
+            if ($this->conversation && $ids->contains($this->conversation)) {
+                $this->loadMessages($this->conversation);
+                $this->conversation = null;
+            } elseif ($this->activeConversationId) {
                 $this->loadMessages($this->activeConversationId);
             } elseif ($conversations->isNotEmpty()) {
                 $this->loadMessages($conversations->first()->id);
@@ -110,6 +121,7 @@ class MessagesInbox extends Component
             ->where('id', $conversationId)
             ->with([
                 'job.employer.user',
+                'employer.user',
                 'messages' => fn ($q) => $q->orderBy('created_at'),
                 'messages.user',
             ])
@@ -120,8 +132,10 @@ class MessagesInbox extends Component
         }
 
         $this->activeConversationId = $conversation->id;
-        $this->activeConversationCompany = $conversation->job?->employer?->company_name ?? 'Employer';
-        $this->activeConversationRole = $conversation->job?->title;
+        $this->activeConversationCompany = $conversation->job?->employer?->company_name
+            ?? $conversation->employer?->company_name
+            ?? 'Employer';
+        $this->activeConversationRole = $conversation->job?->title ?? 'Direct outreach';
 
         $currentUserId = auth()->id();
 

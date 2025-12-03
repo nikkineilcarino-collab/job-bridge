@@ -59,14 +59,21 @@
             <h2>Live opportunities</h2>
             <p class="muted">Engineered on Laravel + MySQL • Data-driven statuses • Soft delete & restore ready</p>
         </div>
-        <div class="grid grid-3">
+                <div class="grid grid-3">
             @foreach ($jobs as $job)
                 <article class="glass">
-                    <div class="chip">{{ ucfirst($job->employment_type) }} • {{ ucfirst($job->work_setup) }}</div>
-                    <h3 style="margin:0.75rem 0 0;">{{ $job->title }}</h3>
-                    <p class="muted" style="margin-top:0.35rem;">
-                        {{ optional($job->employer)->company_name }} • {{ $job->location }}
-                    </p>
+                    <div class="chip">{{ ucfirst($job->employment_type) }} � {{ ucfirst($job->work_setup) }}</div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.5rem;">
+                        @if (optional($job->employer)->logo_path)
+                            <img src="{{ asset('storage/'.optional($job->employer)->logo_path) }}" alt="Company logo" style="height:38px;width:38px;object-fit:contain;border-radius:10px;">
+                        @endif
+                        <div>
+                            <h3 style="margin:0;">{{ $job->title }}</h3>
+                            <p class="muted" style="margin-top:0.35rem;">
+                                {{ optional($job->employer)->company_name }} � {{ $job->location }}
+                            </p>
+                        </div>
+                    </div>
                     <p style="margin-top:0.75rem;">{{ Str::limit($job->description, 120) }}</p>
                     <p class="muted" style="font-size:0.85rem;">Key skills:
                         @foreach ($job->skills as $skill)
@@ -167,7 +174,7 @@
                     <p class="muted">{{ $applicant->headline }}</p>
                     <p>{{ Str::limit($applicant->bio, 90) }}</p>
                     <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-                        @foreach ($applicant->skills->take(3) as $skill)
+                        @foreach (($applicant->skills ?? collect())->take(3) as $skill)
                             <span class="chip">{{ $skill->name }}</span>
                         @endforeach
                     </div>
@@ -195,3 +202,4 @@
         });
     </script>
 @endpush
+

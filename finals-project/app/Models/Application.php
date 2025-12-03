@@ -17,6 +17,7 @@ class Application extends Model
         'employer_note',
         'resume_path',
         'status',
+        'status_changed_at',
     ];
 
     public function job()
@@ -27,6 +28,11 @@ class Application extends Model
     public function applicant()
     {
         return $this->belongsTo(Applicant::class);
+    }
+
+    public function contract()
+    {
+        return $this->hasOne(Contract::class);
     }
 
     public function messages()

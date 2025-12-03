@@ -17,6 +17,12 @@ class Message extends Model
         return $this->belongsTo(Conversation::class);
     }
 
+    public function user(): BelongsTo
+    {
+        // Alias for sender to support eager loading via "user" key
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

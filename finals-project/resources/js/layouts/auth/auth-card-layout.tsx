@@ -1,4 +1,3 @@
-import AppLogoIcon from '@/components/app-logo-icon';
 import {
     Card,
     CardContent,
@@ -13,7 +12,7 @@ import { type PropsWithChildren } from 'react';
 export default function AuthCardLayout({
     children,
     title,
-    description,
+        description,
 }: PropsWithChildren<{
     name?: string;
     title?: string;
@@ -26,9 +25,11 @@ export default function AuthCardLayout({
                     href={home()}
                     className="flex items-center gap-2 self-center font-medium"
                 >
-                    <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
-                    </div>
+                    <img
+                        src="/images/jobbridge-logo.png"
+                        alt="JobBridge logo"
+                        className="h-10 w-auto"
+                    />
                 </Link>
 
                 <div className="flex flex-col gap-6">

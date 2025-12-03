@@ -101,13 +101,13 @@ class Job extends Model
 
     public function matchScoreForApplicant(Applicant $applicant): int
     {
-        $required = $this->skills->pluck('id')->all();
+        $required = $this->skills ? $this->skills->pluck('id')->all() : [];
 
         if (empty($required)) {
             return 0;
         }
 
-        $candidate = $applicant->skills->pluck('id')->all();
+        $candidate = $applicant->skills ? $applicant->skills->pluck('id')->all() : [];
 
         if (empty($candidate)) {
             return 0;

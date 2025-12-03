@@ -21,6 +21,19 @@ class ApplicantController extends Controller
         return response()->json($applicants);
     }
 
+    /**
+     * Admin UI list of applicants/talents.
+     */
+    public function adminIndex(Request $request)
+    {
+        $applicants = Applicant::with(['user'])
+            ->withCount('skills')
+            ->orderByDesc('updated_at')
+            ->paginate(15);
+
+        return view('admin.users', compact('applicants'));
+    }
+
     public function store(Request $request)
     {
         $this->normalizeIncomingSkills($request);
@@ -87,6 +100,48 @@ class ApplicantController extends Controller
         $applicant->delete();
 
         return $this->respond($request, [], 'Applicant profile removed.');
+    }
+
+    /**
+     * Admin view of a talent profile.
+     */
+    public function adminShow(Applicant $applicant)
+    {
+        $applicant->load(['user', 'skills']);
+
+        return view('admin.talent-review', compact('applicant'));
+    }
+
+    /**
+     * Admin removal of a talent profile.
+     */
+    public function adminDestroy(Applicant $applicant)
+    {
+        $applicant->skills()->detach();
+        $applicant->delete();
+
+        return redirect()->route('talents')->with('status', 'Talent profile removed.');
+    }
+
+    /**
+     * Admin list of soft-deleted talents for review/restore.
+     */
+    public function adminTrashed()
+    {
+        $applicants = Applicant::onlyTrashed()->with('user')->orderByDesc('deleted_at')->paginate(20);
+
+        return view('admin.talents-trashed', compact('applicants'));
+    }
+
+    /**
+     * Admin restore a soft-deleted talent.
+     */
+    public function adminRestore(int $applicantId)
+    {
+        $applicant = Applicant::onlyTrashed()->findOrFail($applicantId);
+        $applicant->restore();
+
+        return redirect()->route('admin.talents.trashed')->with('status', 'Talent profile restored.');
     }
 
     public function recommendations(Applicant $applicant)

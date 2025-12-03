@@ -9,23 +9,34 @@ use App\Models\Employer;
 use App\Models\Job;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class EmployerPageController extends Controller
 {
     public function dashboard(): View
     {
-        $jobs = Job::with('employer.user')
+        $employer = auth()->user()->ensureEmployerAccount();
+
+        $jobs = $employer->jobs()
+            ->with('employer.user')
+            ->withCount('applications')
             ->latest()
             ->take(6)
             ->get();
 
         $stats = [
-            'open_jobs' => $jobs->where('status', 'open')->count(),
-            'applications' => Application::count(),
-            'shortlisted' => 0,
+            'open_jobs' => $employer->jobs()->where('status', 'open')->count(),
+            'applications' => Application::whereHas('job', fn ($q) => $q->where('employer_id', $employer->id))->count(),
+            'shortlisted' => Application::whereHas('job', fn ($q) => $q->where('employer_id', $employer->id))
+                ->whereIn('status', ['reviewed', 'interview', 'offered', 'hired'])
+                ->count(),
         ];
 
-        return view('employer.dashboard', compact('jobs', 'stats'));
+        return view('employer.dashboard', [
+            'jobs' => $jobs,
+            'stats' => $stats,
+            'employer' => $employer,
+        ]);
     }
 
     public function postJob(): View
@@ -79,7 +90,7 @@ class EmployerPageController extends Controller
         }
 
         $data = $request->validate([
-            'status' => ['required', 'in:pending,reviewed,interview,offered,hired,rejected'],
+            'status' => ['required', 'in:pending,shortlisted,hired,rejected'],
         ]);
 
         $application->update([
@@ -87,25 +98,27 @@ class EmployerPageController extends Controller
             'status_changed_at' => now(),
         ]);
 
-        // Auto-create a contract record for accepted/next-phase candidates
-        if (in_array($data['status'], ['reviewed', 'interview', 'offered', 'hired'], true)) {
-            Contract::firstOrCreate(
-                [
-                    'application_id' => $application->id,
-                ],
-                [
-                    'job_id' => $application->job_id,
-                    'employer_id' => $employer->id,
-                    'applicant_id' => $application->applicant_id,
-                    'role_title' => $application->job->title ?? 'Role',
-                    'company_name' => $employer->company_name ?? ($employer->user->name ?? 'Company'),
-                    'status' => 'draft',
-                    'start_date' => now()->toDateString(),
-                    'rate' => $application->job->salary_range ?? null,
-                    'rate_type' => 'salary',
-                    'notes' => $application->employer_note ?? null,
-                ]
-            );
+        // Manage contract lifecycle based on status
+        if (in_array($data['status'], ['shortlisted', 'hired'], true)) {
+            $contract = Contract::firstOrNew(['application_id' => $application->id]);
+            $contract->fill([
+                'job_id' => $application->job_id,
+                'employer_id' => $employer->id,
+                'applicant_id' => $application->applicant_id,
+                'role_title' => $contract->role_title ?? ($application->job->title ?? 'Role'),
+                'company_name' => $contract->company_name ?? ($employer->company_name ?? ($employer->user->name ?? 'Company')),
+                'start_date' => $contract->start_date ?? now()->toDateString(),
+                'rate' => $contract->rate ?? ($application->job->salary_range ?? null),
+                'rate_type' => $contract->rate_type ?? 'salary',
+                'notes' => $contract->notes ?? ($application->employer_note ?? null),
+            ]);
+            $contract->status = $data['status'] === 'hired' ? 'active' : 'draft';
+            $contract->save();
+        } elseif ($data['status'] === 'rejected') {
+            $contract = Contract::where('application_id', $application->id)->first();
+            if ($contract) {
+                $contract->update(['status' => 'cancelled']);
+            }
         }
 
         return back()->with('status', 'Application status updated.');
@@ -116,9 +129,9 @@ class EmployerPageController extends Controller
         $employer = auth()->user()->employer;
 
         // Show candidates the employer has accepted/shortlisted (moving to interview or further)
-        $applications = Application::with(['applicant.user', 'job'])
+        $applications = Application::with(['applicant.user', 'job', 'contract'])
             ->whereHas('job', fn ($q) => $q->where('employer_id', $employer->id))
-            ->whereIn('status', ['reviewed', 'interview', 'offered', 'hired'])
+            ->whereIn('status', ['shortlisted', 'hired'])
             ->latest('status_changed_at')
             ->latest()
             ->get();
@@ -146,6 +159,40 @@ class EmployerPageController extends Controller
             ->get();
 
         return view('employer.contracts', compact('contracts'));
+    }
+
+    public function editContract(Contract $contract)
+    {
+        $employer = auth()->user()->employer;
+
+        if ($contract->employer_id !== $employer?->id) {
+            return redirect()->route('employer.contracts')->with('error', 'Unauthorized.');
+        }
+
+        return view('employer.contracts-edit', compact('contract'));
+    }
+
+    public function updateContract(Request $request, Contract $contract)
+    {
+        $employer = auth()->user()->employer;
+
+        if ($contract->employer_id !== $employer?->id) {
+            return redirect()->route('employer.contracts')->with('error', 'Unauthorized.');
+        }
+
+        $data = $request->validate([
+            'role_title' => ['nullable', 'string', 'max:255'],
+            'rate' => ['nullable', 'string', 'max:255'],
+            'rate_type' => ['nullable', 'string', 'max:255'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'status' => ['required', 'in:draft,active,completed,cancelled'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        $contract->update($data);
+
+        return redirect()->route('employer.contracts')->with('success', 'Contract updated.');
     }
 
     public function profile(): View

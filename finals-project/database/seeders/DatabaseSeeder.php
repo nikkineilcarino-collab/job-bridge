@@ -10,6 +10,9 @@ use App\Models\Interview;
 use App\Models\Job;
 use App\Models\Skill;
 use App\Models\User;
+use Database\Seeders\BulkAccountsSeeder;
+use Database\Seeders\PopulateResumesSeeder;
+use Database\Seeders\UpdateJobDescriptionsSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -21,13 +24,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'admin@jobbridge.test'],
+            ['email' => 'admin123@jobbridge.test'],
             [
                 'name' => 'Platform Admin',
                 'role' => 'admin',
                 'user_type' => null,
                 'language_preference' => 'en',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('admin123'),
                 'email_verified_at' => now(),
             ]
         );
@@ -56,7 +59,7 @@ class DatabaseSeeder extends Seeder
                     'name' => 'Ava Santiago',
                     'email' => 'user@jobbridge.test',
                     'password' => Hash::make('password'),
-                    'role' => 'user',
+                    'role' => 'applicant',
                     'user_type' => User::TYPE_EMPLOYEE,
                     'bio' => 'Full-stack technologist passionate about inclusive hiring.',
                     'language_preference' => 'en',
@@ -77,7 +80,7 @@ class DatabaseSeeder extends Seeder
                     'name' => 'Guest Explorer',
                     'email' => 'guest@jobbridge.test',
                     'password' => Hash::make('password'),
-                    'role' => 'user',
+                    'role' => 'applicant',
                     'user_type' => User::TYPE_EMPLOYEE,
                     'bio' => 'Sandbox guest account for demos and walkthroughs.',
                     'language_preference' => 'en',
@@ -158,7 +161,7 @@ class DatabaseSeeder extends Seeder
                     'status' => fake()->randomElement(['pending', 'reviewed', 'interview', 'offered']),
                     'apply_date' => now()->subDays(rand(0, 30)),
                     'cover_letter' => fake()->paragraph(),
-                    'skill_snapshot' => $snapshot,
+                    'skill_snapshot' => json_encode($snapshot),
                     'notes' => fake()->sentence(),
                 ]);
 
@@ -190,5 +193,9 @@ class DatabaseSeeder extends Seeder
             'status' => 'investigating',
             'description' => 'Manual audit of application flagged by analytics.',
         ]);
+
+        $this->call(BulkAccountsSeeder::class);
+        $this->call(UpdateJobDescriptionsSeeder::class);
+        $this->call(PopulateResumesSeeder::class);
     }
 }

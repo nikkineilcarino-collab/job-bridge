@@ -39,7 +39,9 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
-        return view('dashboard', [
+        $view = request()->routeIs('admin.*') ? 'admin.dashboard' : 'dashboard';
+
+        return view($view, [
             'metrics' => $metrics,
             'pipeline' => $pipeline,
             'recentApplications' => $recentApplications,

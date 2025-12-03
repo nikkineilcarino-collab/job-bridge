@@ -11,7 +11,13 @@ class EmployerController extends Controller
     {
         $employers = Employer::with(['user'])
             ->withCount(['jobs as open_jobs_count' => fn ($q) => $q->where('status', 'open')])
+            ->orderByDesc('updated_at')
             ->paginate($request->integer('per_page', 10));
+
+        // Render Blade view for admin UI
+        if ($request->routeIs('admin.employers')) {
+            return view('admin.employers', compact('employers'));
+        }
 
         return response()->json($employers);
     }

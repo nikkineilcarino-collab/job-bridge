@@ -34,7 +34,7 @@
 
     <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
         @forelse ($jobs as $job)
-            <article class="glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem;">
+            <article class="glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem;min-height:260px;justify-content:space-between;">
                 <div>
                     <h3 style="margin:0;">{{ $job->title }}</h3>
                     <p class="muted" style="margin:0.3rem 0 0;">{{ $job->employer?->company_name ?? $job->employer?->user?->name }}</p>
@@ -54,7 +54,11 @@
                         Apply on JobBridge
                     </a>
                 @else
-                    @if (auth()->user()->isEmployee())
+                    @if (auth()->user()->hasRole('admin'))
+                        <a class="chip" href="{{ route('admin.jobs.show', $job->id) }}" style="background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);">
+                            Admin: review/takedown
+                        </a>
+                    @elseif (! auth()->user()->isEmployer())
                         <button type="button" wire:click="apply({{ $job->id }})"
                             wire:loading.attr="disabled" wire:target="apply({{ $job->id }})"
                             class="chip" style="align-self:flex-start;border:none;background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;cursor:pointer;">
@@ -68,9 +72,26 @@
         @endforelse
     </div>
 
-    <div>
-        {{ $jobs->links() }}
-    </div>
+    @if (method_exists($jobs, 'hasPages') && $jobs->hasPages())
+        <div class="section" style="margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div class="muted">
+                Showing {{ $jobs->firstItem() }} to {{ $jobs->lastItem() }} of {{ $jobs->total() }} results
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                @if ($jobs->onFirstPage())
+                    <span class="chip" style="opacity:0.5;cursor:not-allowed;">Previous</span>
+                @else
+                    <a class="chip" href="{{ $jobs->previousPageUrl() }}">Previous</a>
+                @endif
+
+                @if ($jobs->hasMorePages())
+                    <a class="chip" href="{{ $jobs->nextPageUrl() }}">Next</a>
+                @else
+                    <span class="chip" style="opacity:0.5;cursor:not-allowed;">Next</span>
+                @endif
+            </div>
+        </div>
+    @endif
 </div>
 
 @once

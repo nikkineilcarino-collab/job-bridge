@@ -14,9 +14,15 @@ class MessagesInbox extends Component
     public string $activeConversationName = '';
     public ?string $activeConversationJob = null;
     public string $messageBody = '';
+    public ?int $conversation = null;
 
-    public function mount(): void
+    protected $queryString = [
+        'conversation' => ['except' => null],
+    ];
+
+    public function mount(?int $conversation = null): void
     {
+        $this->conversation = $conversation;
         $this->refreshConversationList();
     }
 
@@ -94,7 +100,10 @@ class MessagesInbox extends Component
             $this->activeConversationName = '';
             $this->activeConversationJob = null;
         } elseif ($autoLoadMessages) {
-            if ($this->activeConversationId) {
+            if ($this->conversation && $ids->contains($this->conversation)) {
+                $this->loadMessages($this->conversation);
+                $this->conversation = null;
+            } elseif ($this->activeConversationId) {
                 $this->loadMessages($this->activeConversationId);
             } elseif ($conversations->isNotEmpty()) {
                 $this->loadMessages($conversations->first()->id);

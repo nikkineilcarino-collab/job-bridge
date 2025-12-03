@@ -34,24 +34,19 @@
                         <span class="chip" style="background:rgba(148,163,184,0.12);color:#fcd34d;">
                             {{ ucfirst($application->status ?? 'pending') }}
                         </span>
-                        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-                            <form method="POST" action="{{ route('employer.job-applicants.update', $application) }}" style="margin:0;">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="reviewed">
-                                <button type="submit" class="chip" style="cursor:pointer;border:none;background:rgba(34,197,94,0.15);color:#bbf7d0;">
-                                    Accept
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('employer.job-applicants.update', $application) }}" style="margin:0;">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="rejected">
-                                <button type="submit" class="chip" style="cursor:pointer;border:none;background:rgba(248,113,113,0.15);color:#fecdd3;">
-                                    Reject
-                                </button>
-                            </form>
-                        </div>
+                        <form method="POST" action="{{ route('employer.job-applicants.update', $application) }}" style="margin:0;display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PATCH')
+                            <select name="status" class="bridge-select" style="min-width:150px;background:rgba(12,18,35,0.9);color:#e2e8f0;border:1px solid rgba(148,163,184,0.5);border-radius:0.75rem;padding:0.35rem 0.6rem;">
+                                <option value="pending" @selected($application->status === 'pending')>Pending</option>
+                                <option value="shortlisted" @selected($application->status === 'shortlisted')>Shortlisted</option>
+                                <option value="hired" @selected($application->status === 'hired')>Hire now</option>
+                                <option value="rejected" @selected($application->status === 'rejected')>Reject</option>
+                            </select>
+                            <button type="submit" class="chip" style="cursor:pointer;border:none;background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;">
+                                Update
+                            </button>
+                        </form>
                     </span>
                     <span class="text-sm muted">{{ optional($application->created_at)->format('M d, Y') }}</span>
                     <span class="text-sm muted" style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">

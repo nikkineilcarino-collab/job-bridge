@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -23,9 +24,28 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $fullName = fake()->name();
+        $firstTwoWords = collect(preg_split('/\s+/', trim($fullName)))
+            ->filter()
+            ->take(2)
+            ->implode(' ');
+
+        $accountSlug = Str::slug($firstTwoWords, '');
+        if ($accountSlug === '') {
+            $accountSlug = 'user'.Str::random(5);
+        }
+
+        // Ensure email uniqueness while keeping the accountSlug visible.
+        $base = $accountSlug;
+        $email = "{$base}@jobbridge.test";
+        while (User::where('email', $email)->exists()) {
+            $base = $accountSlug.Str::random(3);
+            $email = "{$base}@jobbridge.test";
+        }
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name' => $fullName,
+            'email' => $email,
             'email_verified_at' => now(),
             'role' => 'applicant',
             'user_type' => null,
@@ -38,7 +58,8 @@ class UserFactory extends Factory
                 'notifications' => fake()->randomElement(['email', 'sms', 'both']),
                 'salary_min' => fake()->numberBetween(15000, 90000),
             ],
-            'password' => static::$password ??= Hash::make('password'),
+            // Password matches the account name (first two words), per request.
+            'password' => Hash::make($accountSlug),
             'remember_token' => Str::random(10),
             'two_factor_secret' => Str::random(10),
             'two_factor_recovery_codes' => Str::random(10),

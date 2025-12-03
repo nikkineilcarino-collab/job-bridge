@@ -8,7 +8,7 @@
         ['label' => 'Browse jobs', 'routes' => ['employee.jobs']],
         ['label' => 'My applications', 'routes' => ['employee.applications']],
         ['label' => 'Saved jobs', 'routes' => ['employee.saved-jobs']],
-        ['label' => 'Messages / Inbox', 'routes' => ['employee.messages.index', 'employee.messages.show']],
+        ['label' => 'Messages / Inbox', 'routes' => ['employee.messages.inbox', 'employee.messages.index', 'employee.messages.show']],
         ['label' => 'Contracts & engagements', 'routes' => ['employee.contracts']],
         ['label' => 'Profile & resume', 'routes' => ['employee.profile']],
         ['label' => 'Account settings', 'routes' => ['employee.settings']],

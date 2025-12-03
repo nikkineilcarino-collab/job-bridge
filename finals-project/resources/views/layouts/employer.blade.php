@@ -9,7 +9,7 @@
         ['label' => 'Manage job listings', 'routes' => ['employer.manage-jobs']],
         ['label' => 'View applicants per job', 'routes' => ['employer.job-applicants', 'employer.job-applicants.*']],
         ['label' => 'Shortlist candidates', 'routes' => ['employer.shortlist']],
-        ['label' => 'Messages / Inbox', 'routes' => ['employer.messages', 'employer.messages.show']],
+        ['label' => 'Messages / Inbox', 'routes' => ['employer.messages.inbox', 'employer.messages', 'employer.messages.show']],
         ['label' => 'Contracts & talent', 'routes' => ['employer.contracts']],
         ['label' => 'Company profile & settings', 'routes' => ['employer.profile', 'employer.settings']],
     ];

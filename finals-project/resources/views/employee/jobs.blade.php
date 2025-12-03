@@ -36,9 +36,26 @@
                 @endforeach
             </div>
 
-            <div style="margin-top:1.5rem;">
-                {{ $jobs->links() }}
-            </div>
+            @if (method_exists($jobs, 'hasPages') && $jobs->hasPages())
+                <div class="section" style="margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                    <div class="muted">
+                        Showing {{ $jobs->firstItem() }} to {{ $jobs->lastItem() }} of {{ $jobs->total() }} results
+                    </div>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                        @if ($jobs->onFirstPage())
+                            <span class="chip" style="opacity:0.5;cursor:not-allowed;">Previous</span>
+                        @else
+                            <a class="chip" href="{{ $jobs->previousPageUrl() }}">Previous</a>
+                        @endif
+
+                        @if ($jobs->hasMorePages())
+                            <a class="chip" href="{{ $jobs->nextPageUrl() }}">Next</a>
+                        @else
+                            <span class="chip" style="opacity:0.5;cursor:not-allowed;">Next</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
         @endif
     </section>
 @endsection

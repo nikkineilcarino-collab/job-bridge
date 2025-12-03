@@ -36,6 +36,10 @@
                     @if ($contract->notes)
                         <p class="muted" style="margin:0.5rem 0 0;">Notes: {{ $contract->notes }}</p>
                     @endif
+
+                    <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <a class="chip" href="{{ route('employer.contracts.edit', $contract) }}" style="background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);">Edit contract</a>
+                    </div>
                 </div>
             @empty
                 <p class="muted" style="margin:0;text-align:center;">No contracts yet.</p>

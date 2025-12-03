@@ -10,6 +10,26 @@ use Illuminate\Support\Facades\Storage;
 
 class ApplicationController extends Controller
 {
+    /**
+     * Show current employee's applications.
+     */
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $applicant = $user?->applicant ?? $user?->applicantProfile;
+
+        if (! $applicant) {
+            return redirect()->route('employee.jobs')->with('error', 'Create an applicant profile to view applications.');
+        }
+
+        $applications = Application::with(['job.employer.user', 'contract'])
+            ->where('applicant_id', $applicant->id)
+            ->latest()
+            ->get();
+
+        return view('employee.applications.index', compact('applications'));
+    }
+
     public function store(Request $request, Job $job)
     {
         // Only employees can apply. Ensure they have an Applicant profile record.
@@ -34,10 +54,11 @@ class ApplicationController extends Controller
         }
 
         $validated = $request->validate([
-            'cover_letter'   => ['required', 'string'],
+            'cover_letter'   => ['nullable', 'string'],
             'portfolio_url'  => ['nullable', 'url'],
             'employer_note'  => ['nullable', 'string'],
             'resume'         => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'return_to'      => ['nullable', 'url'],
         ]);
 
         $resumePath = null;
@@ -50,12 +71,16 @@ class ApplicationController extends Controller
         $application = Application::create([
             'job_id'        => $job->id,
             'applicant_id'  => $applicant->id,
-            'cover_letter'  => $validated['cover_letter'] ?? null,
+            'cover_letter'  => $validated['cover_letter'] ?? 'I am interested in this role.',
             'portfolio_url' => $validated['portfolio_url'] ?? null,
             'employer_note' => $validated['employer_note'] ?? null,
             'resume_path'   => $resumePath,
             'status'        => 'pending',
         ]);
+
+        if (! empty($validated['return_to'])) {
+            return redirect($validated['return_to'])->with('status', 'Application submitted successfully.');
+        }
 
         return redirect()
             ->route('employee.jobs.show', $job)

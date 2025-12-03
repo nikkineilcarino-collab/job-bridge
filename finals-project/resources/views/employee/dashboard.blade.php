@@ -17,13 +17,6 @@
                     </li>
 
                     <li>
-                        <a class="menu-link {{ request()->routeIs('employee.jobs') ? 'active' : '' }}"
-                            href="{{ route('employee.jobs') }}">
-                            Browse jobs
-                        </a>
-                    </li>
-
-                    <li>
                         <a class="menu-link {{ request()->routeIs('employee.applications') ? 'active' : '' }}"
                             href="{{ route('employee.applications') }}">
                             My applications
@@ -38,8 +31,8 @@
                     </li>
 
                     <li>
-                        <a class="menu-link {{ request()->routeIs('employee.messages.index', 'employee.messages.show') ? 'active' : '' }}"
-                            href="{{ route('employee.messages.index') }}">
+                        <a class="menu-link {{ request()->routeIs('employee.messages.inbox', 'employee.messages.index', 'employee.messages.show') ? 'active' : '' }}"
+                            href="{{ route('employee.messages.inbox') }}">
                             Messages / Inbox
                         </a>
                     </li>
@@ -70,92 +63,104 @@
         <section class="glass" style="display:flex;flex-direction:column;gap:2rem;">
             <div>
                 <h1>Employee dashboard</h1>
-                <p class="muted">This is your space to explore jobs, track applications, and manage your career profile.</p>
+                <p class="muted">Track your applications, saved jobs, and opportunities.</p>
             </div>
 
             <div class="section" style="margin:0;padding:0;">
-                <h2>Quick actions</h2>
-                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-                    @foreach ([
-                        ['label' => 'Browse jobs', 'copy' => 'See curated opportunities.'],
-                        ['label' => 'Continue resume setup', 'copy' => 'Finish uploading details.'],
-                        ['label' => 'View saved jobs', 'copy' => 'Review favorites.'],
-                        ['label' => 'Check application status', 'copy' => 'Stay updated.'],
-                    ] as $item)
-                        <article class="glass" style="padding:1.25rem;">
-                            <h3 style="margin:0 0 0.35rem;">{{ $item['label'] }}</h3>
-                            <p class="muted" style="font-size:0.9rem;">{{ $item['copy'] }}</p>
-                        </article>
-                    @endforeach
+                <h2>Career snapshot</h2>
+                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+                    <article class="glass" style="padding:1.25rem;">
+                        <p class="muted" style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">Pipeline</p>
+                        <p style="font-size:2.2rem;font-weight:700;margin:0;">{{ $stats['applied'] }}</p>
+                        <p class="muted" style="margin:0.25rem 0 0;">Pending {{ $stats['pending'] }} • Shortlisted {{ $stats['shortlisted'] }} • Hired {{ $stats['hired'] }}</p>
+                    </article>
+                    <article class="glass" style="padding:1.25rem;">
+                        <p class="muted" style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">Bookmarks</p>
+                        <p style="font-size:2.2rem;font-weight:700;margin:0;">{{ $stats['saved'] }}</p>
+                        <p class="muted" style="margin:0.25rem 0 0;">Saved jobs you plan to apply to.</p>
+                    </article>
+                    <article class="glass" style="padding:1.25rem;">
+                        <p class="muted" style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">Profile health</p>
+                        <p style="font-size:1.2rem;font-weight:700;margin:0;">{{ $applicant?->resume_path ? 'Resume on file' : 'Add your resume' }}</p>
+                        <p class="muted" style="margin:0.25rem 0 0;">Keep your resume and details current for better matches.</p>
+                    </article>
                 </div>
             </div>
 
             <div class="section" style="margin:0;padding:0;">
-                <h2>Job suggestions for you</h2>
-                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
-                    @foreach ([
-                        ['title' => 'Product Designer', 'company' => 'Nova Labs', 'location' => 'Remote'],
-                        ['title' => 'Laravel Developer', 'company' => 'CodeCraft Studio', 'location' => 'Makati, PH'],
-                        ['title' => 'Customer Success Lead', 'company' => 'Brightpath', 'location' => 'Hybrid - BGC'],
-                    ] as $job)
-                        <article class="glass" style="padding:1.25rem;">
-                            <h3 style="margin:0;">{{ $job['title'] }}</h3>
-                            <p class="muted" style="margin:0.35rem 0;">{{ $job['company'] }} • {{ $job['location'] }}</p>
-                            <p style="font-size:0.9rem;">Placeholder description for this suggested job card.</p>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="section" style="margin:0;padding:0;">
-                <h2>Application status overview</h2>
-                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-                    @foreach ([
-                        ['label' => 'Applications submitted', 'value' => 9],
-                        ['label' => 'Interviews scheduled', 'value' => 2],
-                        ['label' => 'Offers received', 'value' => 1],
-                    ] as $card)
-                        <article class="glass" style="padding:1.25rem;">
-                            <p class="muted" style="text-transform:uppercase;font-size:0.75rem;">{{ $card['label'] }}</p>
-                            <p style="font-size:2rem;font-weight:600;margin:0;">{{ $card['value'] }}</p>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="section" style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:0;padding:0;">
-                <article class="glass" style="padding:1.25rem;">
-                    <h2>Resume & profile completion</h2>
-                    <p class="muted">Keep your profile up to date so employers find you faster.</p>
-                    <div style="margin:1rem 0;">
-                        <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;">
-                            <div style="width:64%;height:100%;background:linear-gradient(90deg,#ff8f24,#8257e5);border-radius:999px;"></div>
+                <h2>Recent applications</h2>
+                <div class="glass" style="padding:1rem;">
+                    @if ($recentApplications->isEmpty())
+                        <p class="muted" style="margin:0;">No applications yet. Browse live jobs to apply.</p>
+                    @else
+                        <div style="display:grid;gap:0.75rem;">
+                            @foreach ($recentApplications as $application)
+                                <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,0.15);padding-bottom:0.75rem;">
+                                    <div>
+                                        <p style="margin:0;font-weight:700;">{{ $application->job->title ?? 'Role' }}</p>
+                                        <p class="muted" style="margin:0.2rem 0;">{{ $application->job->employer->company_name ?? 'Company' }}</p>
+                                        <p class="muted" style="margin:0;">Applied: {{ optional($application->created_at)->format('M d, Y') }}</p>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                                        <span class="chip">{{ ucfirst($application->status ?? 'pending') }}</span>
+                                        <a class="chip" href="{{ route('employee.jobs.show', $application->job_id) }}" style="background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);">View</a>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                        <p style="margin:0.5rem 0 0;font-weight:600;">64% complete</p>
-                    </div>
-                    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.5rem;font-size:0.95rem;">
-                        <li>✔ Contact info added</li>
-                        <li>✔ Skills tagged</li>
-                        <li>◻ Upload portfolio</li>
-                        <li>◻ Record intro video</li>
-                    </ul>
-                </article>
+                    @endif
+                </div>
+            </div>
 
-                <article class="glass" style="padding:1.25rem;">
-                    <h2>Recent messages</h2>
-                    <div style="margin-top:1rem;">
-                        @foreach ([
-                            ['from' => 'Nova Labs', 'preview' => 'We loved your profile—let’s chat!'],
-                            ['from' => 'Brightpath', 'preview' => 'Interview confirmed for Friday 2PM.'],
-                            ['from' => 'CodeCraft Studio', 'preview' => 'Can you share availability next week?'],
-                        ] as $message)
-                            <div style="padding:0.75rem 0;border-bottom:1px solid rgba(148,163,184,0.2);">
-                                <p style="margin:0;font-weight:600;">{{ $message['from'] }}</p>
-                                <p class="muted" style="margin:0.25rem 0 0;">{{ $message['preview'] }}</p>
+            <div class="section" style="margin:0;padding:0;">
+                <h2>Saved jobs</h2>
+                <div class="glass" style="padding:1rem;">
+                    @if ($recentSaved->isEmpty())
+                        <p class="muted" style="margin:0;">You haven't saved any jobs yet.</p>
+                    @else
+                        <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+                            @foreach ($recentSaved as $job)
+                                <article class="glass" style="padding:1rem;">
+                                    <h3 style="margin:0;">{{ $job->title }}</h3>
+                                    <p class="muted" style="margin:0.2rem 0;">{{ $job->employer->company_name ?? 'Company' }}</p>
+                                    <p class="muted" style="margin:0;">{{ $job->location ?? 'Location' }}</p>
+                                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+                                        <a class="chip" href="{{ route('employee.jobs.show', $job->id) }}" style="background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;">View & Apply</a>
+                                        <form method="POST" action="{{ route('employee.saved-jobs.destroy', $job->id) }}" style="margin:0;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="chip" style="border:none;background:rgba(255,255,255,0.08);">Remove</button>
+                                        </form>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="section" style="margin:0;padding:0;">
+                <h2>Suggested jobs</h2>
+                <div class="grid" style="gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+                    @forelse ($suggestedJobs as $job)
+                        <article class="glass" style="padding:1.25rem;">
+                            <h3 style="margin:0;">{{ $job->title }}</h3>
+                            <p class="muted" style="margin:0.35rem 0;">{{ $job->employer->company_name ?? 'Company' }} — {{ $job->location ?? 'Location' }}</p>
+                            <p class="muted" style="margin:0;">{{ ucfirst($job->employment_type ?? 'full time') }} • {{ ucfirst($job->work_setup ?? 'onsite') }}</p>
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+                                <a class="chip" href="{{ route('employee.jobs.show', $job->id) }}" style="background:linear-gradient(90deg,#3a86ff,#8257e5);color:#fff;">View & Apply</a>
+                                <form method="POST" action="{{ route('employee.saved-jobs.store', $job->id) }}" style="margin:0;">
+                                    @csrf
+                                    <button type="submit" class="chip" style="border:none;background:rgba(255,255,255,0.08);">Save</button>
+                                </form>
                             </div>
-                        @endforeach
-                    </div>
-                </article>
+                        </article>
+                    @empty
+                        <div class="glass" style="padding:1rem;">
+                            <p class="muted" style="margin:0;">No suggestions right now. Check back soon.</p>
+                        </div>
+                    @endforelse
+                </div>
             </div>
         </section>
     </div>

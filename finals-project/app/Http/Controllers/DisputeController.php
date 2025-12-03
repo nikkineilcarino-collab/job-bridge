@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dispute;
+use App\Models\SupportMessage;
 use Illuminate\Http\Request;
 
 class DisputeController extends Controller
@@ -14,6 +15,14 @@ class DisputeController extends Controller
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
             ->orderByDesc('created_at')
             ->paginate($request->integer('per_page', 15));
+
+        $supportMessages = SupportMessage::with('user')
+            ->orderByDesc('created_at')
+            ->paginate(15, ['*'], 'support_page');
+
+        if ($request->routeIs('admin.disputes')) {
+            return view('admin.disputes', compact('disputes', 'supportMessages'));
+        }
 
         return response()->json($disputes);
     }
