@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Applicant;
 use App\Models\Application;
+use App\Models\Contract;
 use App\Models\Employer;
 use App\Models\Job;
 use Illuminate\Contracts\View\View;
@@ -56,23 +57,73 @@ class EmployerPageController extends Controller
 
     public function jobApplicants(Request $request): View
     {
-        $applications = Application::with('applicant.user', 'job')
+        $employer = auth()->user()->employer;
+
+        $applications = Application::with(['job', 'applicant.user'])
+            ->whereHas('job', function ($query) use ($employer) {
+                $query->where('employer_id', $employer->id);
+            })
             ->when($request->filled('job_id'), fn ($q) => $q->where('job_id', $request->job_id))
             ->latest()
-            ->take(12)
             ->get();
 
         return view('employer.job-applicants', compact('applications'));
     }
 
+    public function updateApplicationStatus(Request $request, Application $application)
+    {
+        $employer = auth()->user()->employer;
+
+        if (! $employer || $application->job->employer_id !== $employer->id) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'status' => ['required', 'in:pending,reviewed,interview,offered,hired,rejected'],
+        ]);
+
+        $application->update([
+            'status' => $data['status'],
+            'status_changed_at' => now(),
+        ]);
+
+        // Auto-create a contract record for accepted/next-phase candidates
+        if (in_array($data['status'], ['reviewed', 'interview', 'offered', 'hired'], true)) {
+            Contract::firstOrCreate(
+                [
+                    'application_id' => $application->id,
+                ],
+                [
+                    'job_id' => $application->job_id,
+                    'employer_id' => $employer->id,
+                    'applicant_id' => $application->applicant_id,
+                    'role_title' => $application->job->title ?? 'Role',
+                    'company_name' => $employer->company_name ?? ($employer->user->name ?? 'Company'),
+                    'status' => 'draft',
+                    'start_date' => now()->toDateString(),
+                    'rate' => $application->job->salary_range ?? null,
+                    'rate_type' => 'salary',
+                    'notes' => $application->employer_note ?? null,
+                ]
+            );
+        }
+
+        return back()->with('status', 'Application status updated.');
+    }
+
     public function shortlist(): View
     {
-        $applicants = Applicant::with('user')
+        $employer = auth()->user()->employer;
+
+        // Show candidates the employer has accepted/shortlisted (moving to interview or further)
+        $applications = Application::with(['applicant.user', 'job'])
+            ->whereHas('job', fn ($q) => $q->where('employer_id', $employer->id))
+            ->whereIn('status', ['reviewed', 'interview', 'offered', 'hired'])
+            ->latest('status_changed_at')
             ->latest()
-            ->take(10)
             ->get();
 
-        return view('employer.shortlist', compact('applicants'));
+        return view('employer.shortlist', compact('applications'));
     }
 
     public function messages(): View
@@ -87,10 +138,12 @@ class EmployerPageController extends Controller
 
     public function contracts(): View
     {
-        $contracts = [
-            ['title' => 'Backend Developer', 'status' => 'active'],
-            ['title' => 'Designer', 'status' => 'pending'],
-        ];
+        $employer = auth()->user()->employer;
+
+        $contracts = Contract::with(['applicant.user', 'job'])
+            ->where('employer_id', $employer->id)
+            ->latest()
+            ->get();
 
         return view('employer.contracts', compact('contracts'));
     }

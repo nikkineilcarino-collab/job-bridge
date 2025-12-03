@@ -84,6 +84,14 @@ class User extends Authenticatable
         return $this->hasOne(Applicant::class);
     }
 
+    /**
+     * Alias for applicant profile (backwards compatibility).
+     */
+    public function applicant()
+    {
+        return $this->hasOne(Applicant::class);
+    }
+
     public function employer()
     {
         return $this->hasOne(Employer::class);

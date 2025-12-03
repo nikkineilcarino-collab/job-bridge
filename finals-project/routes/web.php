@@ -44,6 +44,8 @@ Route::middleware(['auth', 'verified', 'account.type:employee'])->group(function
             Route::get('/dashboard', [EmployeePageController::class, 'dashboard'])->name('dashboard');
             Route::get('/jobs', [JobController::class, 'index'])->name('jobs');
             Route::get('/jobs/{job}', [JobController::class, 'show'])->name('jobs.show');
+            Route::get('/jobs/{job}/apply', fn (\App\Models\Job $job) => redirect()->route('employee.jobs.show', $job))->name('jobs.apply.get');
+            Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])->name('jobs.apply');
             Route::get('/applications', [ApplicationController::class, 'index'])->name('applications');
             Route::get('/saved-jobs', [EmployeePageController::class, 'savedJobs'])->name('saved-jobs');
             Route::post('/saved-jobs/{job}', [SavedJobController::class, 'store'])->name('saved-jobs.store');
@@ -73,6 +75,7 @@ Route::middleware(['auth', 'verified', 'account.type:employer'])
         Route::put('/manage-jobs/{job}', [EmployerJobController::class, 'update'])->name('jobs.update');
         Route::delete('/manage-jobs/{job}', [EmployerJobController::class, 'destroy'])->name('jobs.destroy');
         Route::get('/job-applicants', [EmployerPageController::class, 'jobApplicants'])->name('job-applicants');
+        Route::patch('/job-applicants/{application}', [EmployerPageController::class, 'updateApplicationStatus'])->name('job-applicants.update');
         Route::get('/shortlist', [EmployerPageController::class, 'shortlist'])->name('shortlist');
         Route::get('/messages', [MessageController::class, 'indexEmployer'])->name('messages');
         Route::get('/messages/{application}', [MessageController::class, 'showEmployer'])->name('messages.show');
@@ -104,5 +107,4 @@ Route::middleware('auth')
     });
 
 Route::middleware(['auth', 'verified', 'account.type:employer'])->post('/jobs', [JobController::class, 'store'])->name('jobs.store');
-Route::middleware(['auth', 'verified', 'account.type:employee'])->post('/applications', [ApplicationController::class, 'store'])->name('applications.store');
 Route::middleware(['auth', 'verified'])->post('/disputes', [DisputeController::class, 'store'])->name('disputes.store');

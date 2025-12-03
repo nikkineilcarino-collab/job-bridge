@@ -42,13 +42,8 @@
                         <p class="muted" style="margin:0.35rem 0 0;">Status: <span class="chip">{{ ucfirst($application->status) }}</span></p>
                         <a class="chip" href="{{ route('employee.applications') }}">Check updates</a>
                     @else
-                        <form method="POST" action="{{ route('applications.store') }}" style="margin-top:0.5rem;">
+                        <form method="POST" action="{{ route('employee.jobs.apply', $job) }}" enctype="multipart/form-data" style="margin-top:0.5rem;">
                             @csrf
-                            <input type="hidden" name="job_id" value="{{ $job->id }}">
-                            {{-- TODO: if ApplicationController@store resolves applicant_id from auth, remove this hidden field --}}
-                            @if (isset($applicant) && $applicant)
-                                <input type="hidden" name="applicant_id" value="{{ $applicant->id }}">
-                            @endif
                             <button type="submit" class="chip" style="border:none;background:rgba(255,255,255,0.08);cursor:pointer;">Apply</button>
                         </form>
                     @endif

@@ -2,80 +2,41 @@
 
 namespace App\Models;
 
-use App\Models\Contract;
-use App\Models\Message;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Application extends Model
 {
-    /** @use HasFactory<\Database\Factories\ApplicationFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'job_id',
         'applicant_id',
-        'status',
-        'status_changed_at',
-        'apply_date',
         'cover_letter',
-        'skill_snapshot',
-        'notes',
+        'portfolio_url',
+        'employer_note',
+        'resume_path',
+        'status',
     ];
 
-    protected $casts = [
-        'apply_date' => 'date',
-        'skill_snapshot' => 'array',
-        'status_changed_at' => 'datetime',
-    ];
-
-    protected static ?bool $hasStatusChangedColumn = null;
-
-    protected static function booted(): void
-    {
-        static::saving(function (Application $application) {
-            if ($application->isDirty('status') && static::statusChangedColumnExists()) {
-                $application->status_changed_at = now();
-            }
-        });
-    }
-
-    protected static function statusChangedColumnExists(): bool
-    {
-        if (static::$hasStatusChangedColumn === null) {
-            static::$hasStatusChangedColumn = Schema::hasColumn('applications', 'status_changed_at');
-        }
-
-        return static::$hasStatusChangedColumn;
-    }
-
-    public function job(): BelongsTo
+    public function job()
     {
         return $this->belongsTo(Job::class);
     }
 
-    public function applicant(): BelongsTo
+    public function applicant()
     {
         return $this->belongsTo(Applicant::class);
     }
 
-    public function interviews(): HasMany
+    public function messages()
     {
-        return $this->hasMany(Interview::class);
+        return $this->hasManyThrough(Message::class, Conversation::class, 'application_id', 'conversation_id');
     }
 
-    public function messages(): HasMany
+    // Convenience: employer through the job
+    public function employer()
     {
-        return $this->hasMany(Message::class);
-    }
-
-    public function contract(): HasOne
-    {
-        return $this->hasOne(Contract::class);
+        return $this->job ? $this->job->employer() : null;
     }
 }
