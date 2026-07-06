@@ -29,7 +29,8 @@ class ApplicationsBoard extends Component
             ->latest()
             ->get();
 
-        $statuses = ['pending', 'reviewed', 'interview', 'offered', 'hired', 'rejected'];
+        // Order represents columns in the board; include shortlisted stage.
+        $statuses = ['pending', 'reviewed', 'shortlisted', 'interview', 'offered', 'hired', 'rejected'];
 
         $this->groups = collect($statuses)
             ->mapWithKeys(fn ($status) => [$status => $applications->where('status', $status)->values()->all()])

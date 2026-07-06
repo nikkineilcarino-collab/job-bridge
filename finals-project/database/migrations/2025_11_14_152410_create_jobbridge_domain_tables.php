@@ -81,7 +81,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('job_id')->constrained('jobs')->cascadeOnDelete();
             $table->foreignId('applicant_id')->constrained('applicants')->cascadeOnDelete();
-            $table->enum('status', ['pending', 'reviewed', 'interview', 'offered', 'hired', 'rejected'])->default('pending');
+            // Include shortlisted so employer workflows can move candidates into that stage without constraint errors.
+            $table->enum('status', ['pending', 'reviewed', 'shortlisted', 'interview', 'offered', 'hired', 'rejected'])->default('pending');
             $table->date('apply_date')->nullable();
             $table->text('cover_letter')->nullable();
             $table->json('skill_snapshot')->nullable();
